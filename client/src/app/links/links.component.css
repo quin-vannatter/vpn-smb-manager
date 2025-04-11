@@ -5,15 +5,14 @@
     margin-bottom: 20px;
 }
 
+
 .action-content-row {
     display: flex;
-    justify-content: flex-start;
-    padding: 5px 0px;
-    gap: 15px;
     flex-direction: row;
     flex-wrap: wrap;
-    width: 100%;
+    gap: 2px;
     margin: 0;
+    padding: 3px;
     white-space: nowrap;
     background-color: #424242;
     border-bottom: 1px solid #000;
@@ -33,6 +32,7 @@
 
 .content-column {
     display: flex;
+    gap: 15px;
     flex-direction: column;
 }
 

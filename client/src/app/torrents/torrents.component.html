@@ -1,8 +1,8 @@
 <div class="container" *ngIf="isLoggedIn">
   <div class="action-content-row">
-    <button mat-button routerLink="/home"><mat-icon>home</mat-icon> Home</button>
-    <button mat-button routerLink="/links"><mat-icon>description</mat-icon> Files</button>
-    <button mat-button (click)="clearResults()"><mat-icon>clear</mat-icon> Clear</button>
+    <button mat-icon-button routerLink="/home"><mat-icon>home</mat-icon></button>
+    <button mat-icon-button routerLink="/links"><mat-icon>description</mat-icon></button>
+    <button mat-icon-button (click)="clearResults()"><mat-icon>clear</mat-icon></button>
     <mat-form-field appearance="outline" class="search-input">
       <input matInput [formControl]="search" placeholder="Search" pattern="^\S{3}.+$" required>
     </mat-form-field>

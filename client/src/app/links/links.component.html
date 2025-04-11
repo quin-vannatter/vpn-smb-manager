@@ -1,11 +1,14 @@
 <div class="container" *ngIf="isLoggedIn">
   <div class="action-content-row">
-    <button mat-button routerLink="/torrents"><mat-icon>cloud</mat-icon> Torrents</button>
-    <button mat-button (click)="getLinks()"><mat-icon>refresh</mat-icon> Refresh</button>
+    <button mat-icon-button routerLink="/torrents"><mat-icon>cloud</mat-icon></button>
+    <button mat-icon-button (click)="getLinks()"><mat-icon>refresh</mat-icon></button>
   </div>
   <div class="content-card" *ngIf="(linkTableData?.length ?? 0) > 0">
     <mat-card *ngFor="let element of linkTableData">
       <div class="content-column">
+        <div class="content-column">
+          <span>{{element.name}}</span>
+        </div>
         <mat-form-field>
           <mat-label>Label</mat-label>
           <input matInput [(ngModel)]="element.label" required="true">
@@ -24,6 +27,8 @@
             <mat-button-toggle value="Shows">Shows</mat-button-toggle>
           </mat-button-toggle-group>
           <button mat-button (click)="updateLink(element);"><mat-icon>save</mat-icon> Save</button>
+        </div>
+        <div class="content-row spread">
           <button [disabled]="element.locked" mat-button (click)="deleteLink(element);"><mat-icon>delete</mat-icon> Delete Files</button>
           <button [disabled]="element.locked" mat-button (click)="commitLink(element);"><mat-icon>download</mat-icon> Commit Files</button>
         </div>
