@@ -13,8 +13,8 @@
     gap: 20px;
     padding: 5px 20px;
     margin: 0;
-    background-color: #fff;
-    border-bottom: 1px solid #BBB;
+    background-color: #424242;
+    border-bottom: 1px solid #000;
 }
 
 .action-content-row {
@@ -23,10 +23,10 @@
     flex-wrap: wrap;
     justify-content: space-between;
     margin: 0;
-    padding: 5px 20px;
+    padding: 5px;
     white-space: nowrap;
-    background-color: #fff;
-    border-bottom: 1px solid #BBB;
+    background-color: #424242;
+    border-bottom: 1px solid #000;
 }
 .content-row * {
     display: flex;

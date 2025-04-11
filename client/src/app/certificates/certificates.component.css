@@ -2,7 +2,6 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-    margin-bottom: 20px;
 }
 
 .certificate-content-row {
@@ -13,8 +12,8 @@
     gap: 20px;
     padding: 5px 20px;
     margin: 0;
-    background-color: #fff;
-    border-bottom: 1px solid #BBB;
+    background-color: #424242;
+    border-bottom: 1px solid #000;
 }
 
 .certificate-content-row * {
@@ -38,12 +37,5 @@
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 20px;
-}
-
-.action-content > button,a {
-    flex: 1;
-    flex-basis: 5%;
-    min-width: fit-content;
-    border-radius: 3px;
+    justify-content: space-between;
 }

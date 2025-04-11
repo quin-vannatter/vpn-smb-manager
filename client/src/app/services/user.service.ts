@@ -74,8 +74,8 @@ export class UserService extends BaseService {
   }
 
   promoteUser(username: string): Observable<any> {
-    return this.put("promote", {
+    return this.put({
       username
-    });
+    }, "promote");
   }
 }

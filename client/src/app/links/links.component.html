@@ -1,0 +1,33 @@
+<div class="container" *ngIf="isLoggedIn">
+  <div class="action-content-row">
+    <button mat-button routerLink="/torrents"><mat-icon>cloud</mat-icon> Torrents</button>
+    <button mat-button (click)="getLinks()"><mat-icon>refresh</mat-icon> Refresh</button>
+  </div>
+  <div class="content-card" *ngIf="(linkTableData?.length ?? 0) > 0">
+    <mat-card *ngFor="let element of linkTableData">
+      <div class="content-column">
+        <mat-form-field>
+          <mat-label>Label</mat-label>
+          <input matInput [(ngModel)]="element.label" required="true">
+        </mat-form-field>
+        <div class="content-row">
+          <mat-form-field>
+            <mat-label>Subcategory</mat-label>
+            <input matInput [(ngModel)]="element.subCategory">
+          </mat-form-field>
+          <mat-checkbox [disabled]="subCategoryCleared(element)" [checked]="subCategoryCleared(element)" 
+            (change)="updateSubCategory($event, element)">None</mat-checkbox>
+        </div>
+        <div class="content-row spread">
+          <mat-button-toggle-group [(ngModel)]="element.category">
+            <mat-button-toggle value="Movies">Movies</mat-button-toggle>
+            <mat-button-toggle value="Shows">Shows</mat-button-toggle>
+          </mat-button-toggle-group>
+          <button mat-button (click)="updateLink(element);"><mat-icon>save</mat-icon> Save</button>
+          <button [disabled]="element.locked" mat-button (click)="deleteLink(element);"><mat-icon>delete</mat-icon> Delete Files</button>
+          <button [disabled]="element.locked" mat-button (click)="commitLink(element);"><mat-icon>download</mat-icon> Commit Files</button>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+</div>

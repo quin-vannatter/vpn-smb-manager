@@ -63,7 +63,7 @@ export abstract class BaseService {
     return this.http.post<T>(this.getUrl(action), body, { headers: BaseService.headers }).pipe(catchError(this.getErrorCallback()));
   }
 
-  protected put<T>(action?: string, body?: object) {
+  protected put<T>(body?: object, action?: string) {
     return this.http.put<T>(this.getUrl(action), body, { headers: BaseService.headers }).pipe(catchError(this.getErrorCallback()));
   }
 

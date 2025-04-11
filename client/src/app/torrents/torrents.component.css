@@ -16,22 +16,14 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 20px;
-    padding: 5px 20px;
+    padding: 5px;
     margin: 0;
-    background-color: #fff;
-    border-bottom: 1px solid #BBB;
+    background-color: #424242;
+    border-bottom: 1px solid #000;
     div {
         max-width: 100%;
         overflow: hidden;
     }
-}
-
-.torrent-content {
-    background-color: #bafcb3;
-}
-
-.column-content * {
-    flex: 1;
 }
 
 .no-results {
@@ -44,10 +36,10 @@
     flex-wrap: wrap;
     gap: 2px;
     margin: 0;
-    padding: 1px 5px;
+    padding: 3px;
     white-space: nowrap;
-    background-color: #fff;
-    border-bottom: 1px solid #BBB;
+    background-color: #424242;
+    border-bottom: 1px solid #000;
 }
 
 .action-content-row * {
@@ -66,10 +58,6 @@
             }
         }
     }
-}
-
-.search-title {
-    color: #fff;
 }
 
 .content-card {
@@ -101,13 +89,4 @@
 .content-row * {
     display: flex;
     align-items: center;
-}
-
-.content-stretch {
-    flex: 1;
-    min-width: fit-content;
-}
-
-.content-actions {
-    justify-content: center;
 }

@@ -6,8 +6,6 @@ import { Observable } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { Device } from '../models/device.interface';
 
-const FETCH_TIMEOUT = 5000;
-
 @Injectable({
   providedIn: 'root'
 })

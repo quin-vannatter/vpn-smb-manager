@@ -10,6 +10,7 @@
   "author": "Quin Vannatter",
   "license": "ISC",
   "dependencies": {
+    "@angular/material": "^19.2.9",
     "compression": "^1.7.4",
     "express": "^4.17.2",
     "pm2": "^5.4.2",

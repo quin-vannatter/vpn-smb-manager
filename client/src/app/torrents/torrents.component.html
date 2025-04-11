@@ -1,7 +1,8 @@
 <div class="container" *ngIf="isLoggedIn">
   <div class="action-content-row">
-    <button mat-icon-button routerLink="/home"><mat-icon>home</mat-icon></button>
-    <button mat-icon-button (click)="clearResults()"><mat-icon>clear</mat-icon></button>
+    <button mat-button routerLink="/home"><mat-icon>home</mat-icon> Home</button>
+    <button mat-button routerLink="/links"><mat-icon>description</mat-icon> Files</button>
+    <button mat-button (click)="clearResults()"><mat-icon>clear</mat-icon> Clear</button>
     <mat-form-field appearance="outline" class="search-input">
       <input matInput [formControl]="search" placeholder="Search" pattern="^\S{3}.+$" required>
     </mat-form-field>
@@ -30,7 +31,7 @@
     </div>
   </div>
   <div class="content-card" *ngIf="isMobile() && (torrentTableData?.length ?? 0) > 0">
-    <mat-card class="content-card torrent-content" *ngFor="let element of getTorrentsNoIdle()">
+    <mat-card class="content-card" *ngFor="let element of getTorrentsNoIdle()">
       <div class="content-column card-title">
         <span>{{element.name}}</span>
         <button mat-icon-button (click)="deleteTorrent(element)"><mat-icon>delete</mat-icon></button>

@@ -9,6 +9,7 @@ import { UserService } from '../services/user.service';
 import { TorrentService } from '../services/torrent.service';
 import { FormControl } from '@angular/forms';
 import { Torrent, TorrentSearch } from '../models/torrent.interface';
+import { Link } from '../models/link.interface';
 
 export const PING_INT = 5000;
 
@@ -22,7 +23,7 @@ export class TorrentsComponent extends AppComponent {
   search = new FormControl();
   isSearching: boolean = false;
 
-  currentUser?: User;
+  linkTableData: Link[] = [];
   torrentTableData: Torrent[] = [];
   searchTableData: TorrentSearch[] = [];
   noResults: boolean = false;
@@ -42,15 +43,10 @@ export class TorrentsComponent extends AppComponent {
         this.getTorrentData();
       }
     });
-    userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => this.currentUser = user);
   }
 
   isMobile() {
     return this.certificateService.isMobile();
-  }
-
-  getTitle(name: string) {
-    return name[0].toUpperCase() + name.substring(1).toLowerCase();
   }
 
   getSearchTableKeys() {
@@ -114,11 +110,5 @@ export class TorrentsComponent extends AppComponent {
     const dialogRef = this.dialog.open(LoadingComponent);
     this.torrentService.removeTorrent(torrent.id).pipe(finalize(() => dialogRef.close()))
       .subscribe(() => this.getTorrentData());
-  }
-
-  getCurrentUser(): void {
-    this.userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => {
-      this.currentUser = user;
-    });
   }
 }

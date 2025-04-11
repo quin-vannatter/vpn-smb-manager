@@ -7,7 +7,6 @@ let compression = require("compression");
 let {
     exec
 } = require("child_process");
-const { stdout } = require("process");
 let sqlite3 = require("sqlite3").verbose();
 let createWrapper = require("simple-sqlite3-wrapper").createWrapper;
 
@@ -49,6 +48,7 @@ const GUEST_GRACE_PERIOD = 1000 * 60 * 10;
 const GUEST_CHECK_INT = 1000 * 60 * 3;
 const TOKEN_LIFESPAN = 3;
 const INVITE_TIMEOUT = 1000 * 60 * 5;
+const RESOLVE_LINKS_INT = 1000 * 10;
 const USERNAME_REXEX = /^[a-z_]{3,25}$/;
 const PASSWORD_REGEX = /^.{4,50}$/;
 const CERTIFICATE_CONNECTED_REGEX = id => new RegExp(`([2-9][0-9]{3}-[0-1][0-9]-[0-9]{1,2} [0-2][0-9]:[0-5][0-9]:[0-5][0-9]).+\\[${id}\\] Peer Connection Initiated with \\[AF_INET\\]([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[0-9]{4,6})`, "g");
@@ -60,7 +60,12 @@ const REMOVE_PROPERTIES = [
     "expirationDate",
     "token"
 ];
-const FAIL_WAIT_TIME = 240000;
+const INVALID_USERNAMES = [
+    "torrents",
+    "public"
+]
+const DEFAULT_CATEGORY = "Unknown";
+const TORRENT_LOCATION = "/share/drive15TB/public/torrents";
 
 const Certificate = createWrapper("CERTIFICATES", [
     "id",
@@ -79,6 +84,16 @@ const User = createWrapper("USERS", [
 const Device = createWrapper("DEVICES", [
     "mac",
     "name"
+], db);
+
+const Links = createWrapper("LINKS", [
+    "id",
+    "location",
+    "name",
+    "label",
+    "category",
+    "subCategory",
+    "link"
 ], db);
 
 let inviteCodes = [];
@@ -286,6 +301,77 @@ function getConnectedCertificates(ids) {
             }
         });
     });
+}
+
+function deleteLink(id, commit = false) {
+    return new Promise(resolve => {
+        Links.findOne({
+            id
+        }).then(entry => {
+            if (entry != null) {
+                const linkLocation = getLinkLocation(entry);
+                const command = commit ? 
+                    [__dirname + "/scripts/commit_link.sh", entry.link, linkLocation, entry.location] :
+                    [__dirname + "/scripts/delete_link.sh", entry.link, entry.location];
+                exec(command.map(x => `"${x}"`).join(" "), () => {
+                    Links.delete({
+                        id
+                    }).then(() => exec([__dirname + "/scripts/clear_empty.sh", TORRENT_LOCATION].join(" "), () => resolve()));
+                });
+            }
+        });
+    });
+}
+
+function resolveLinks() {
+    return new Promise(resolve => {
+        exec(__dirname + "/scripts/list_files.sh", (err, stdout) => {
+            if (!err) {
+                const results = stdout.split('\n').filter(x => x.trim());
+                Links.find().then(links => {
+                    results.filter(x => !links.some(y => y.location === x)).forEach(location => {
+                        const segs = location.split("/");
+                        const name = segs[segs.length - 1];
+                        const label = name;
+                        const id = createId();
+                        Links.create({
+                            id,
+                            location,
+                            name,
+                            label,
+                            category: DEFAULT_CATEGORY
+                        });
+                    });
+                    Links.find().then(async links => {
+                        const promises = links.map(entry => new Promise(resolve => {
+                            const linkLocation = getLinkLocation(entry);
+                            const newLink = `${linkLocation}/${entry.name}`;
+                            if (entry.link !== newLink) {
+                                const oldLink = entry.link;
+                                exec([__dirname + "/scripts/resolve_link.sh", oldLink, linkLocation, entry.location, newLink].map(x => `"${x}"`).join(" "), (err, _, stderr) => {
+                                    entry.link = newLink;
+                                    Links.update(entry, {
+                                        id: entry.id
+                                    }).then(() => resolve());
+                                });
+                            }
+                        }));
+                        for(const promise of promises) {
+                            await promise;
+                        }
+
+                        exec([__dirname + "/scripts/clear_empty.sh", TORRENT_LOCATION].join(" "), () => resolve());
+                    });
+                });
+            } else {
+                resolve();
+            }
+        });
+    });
+}
+
+function getLinkLocation(link) {
+    return [TORRENT_LOCATION, link.category, link.subCategory, link.label].filter(x => (x?.trim() ?? '') !== '').join("/");
 }
 
 function createSmbUser(username, smbPassword) {
@@ -534,6 +620,36 @@ function createEndpoint(action, path, fn, isAuthenticated = true, isAdmin = fals
     });
 }
 
+createEndpoint("get", "links", () => new Promise(resolve => Links.find().then(links => resolve(links.map(x => ({
+    id: x.id,
+    name: x.name,
+    category: x.category,
+    subCategory: x.subCategory,
+    label: x.label
+}))))));
+
+createEndpoint("put", "links", (req, _) => {
+    return new Promise(resolve => {
+        let link = req.body.link;
+        Links.findOne({
+            id: link.id
+        }).then(existingLink => {
+            if (existingLink != null) {
+                Links.update({
+                    ...existingLink,
+                    ...link
+                }, {
+                    id: existingLink.id
+                }).then(() => resolve());
+            }
+        });
+    });
+});
+
+createEndpoint("delete", "links/commit/:id", (req, _) => deleteLink(req.params.id, true));
+
+createEndpoint("delete", "links/:id", (req, _) => deleteLink(req.params.id));
+
 createEndpoint("get", "users", () => getUsers());
 
 createEndpoint("post", "certificates", (req, res) => {
@@ -701,8 +817,7 @@ createEndpoint("post", "users", (req, res) => {
         let password = Buffer.from(req.body.password, "base64").toString("utf-8");
         let inviteCode = inviteCodes.find(value => value.id === req.body.inviteCode);
         let smbPassword = createId();
-
-        if (USERNAME_REXEX.test(username) && PASSWORD_REGEX.test(password) && inviteCode) {
+        if (USERNAME_REXEX.test(username) && PASSWORD_REGEX.test(password) && inviteCode && !INVALID_USERNAMES.includes(username)) {
             createUser(username, password, inviteCode.isAdmin, smbPassword).then(() => {
                 inviteCodes = inviteCodes.filter(value => value.inviteCode !== inviteCode.id);
                 resolve();
@@ -761,6 +876,7 @@ if (!headless) {
 }
 
 setInterval(() => checkConnectedGuestCertificates(), GUEST_CHECK_INT);
+setInterval(() => resolveLinks(), RESOLVE_LINKS_INT);
 
 server.setTimeout(GATEWAY_TIMEOUT);
 server.listen(port);
