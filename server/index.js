@@ -29,6 +29,9 @@ app.use(express.json());
 
 let port;
 
+let usedIds = [];
+let mutedIps = [];
+
 if(!headless) {
     let key = fs.readFileSync(`/etc/letsencrypt/live/${serverDomain}/privkey.pem`, "utf8");
     let cert = fs.readFileSync(`/etc/letsencrypt/live/${serverDomain}/fullchain.pem`, "utf8");
@@ -44,6 +47,7 @@ if(!headless) {
 }
 
 const GATEWAY_TIMEOUT = 1000 * 60 * 20;
+const CLEAR_CACHE_INT = 1000 * 60 * 15;
 const GUEST_GRACE_PERIOD = 1000 * 60 * 10;
 const GUEST_CHECK_INT = 1000 * 60 * 3;
 const TOKEN_LIFESPAN = 3;
@@ -54,6 +58,7 @@ const PASSWORD_REGEX = /^.{4,50}$/;
 const CERTIFICATE_CONNECTED_REGEX = id => new RegExp(`([2-9][0-9]{3}-[0-1][0-9]-[0-9]{1,2} [0-2][0-9]:[0-5][0-9]:[0-5][0-9]).+\\[${id}\\] Peer Connection Initiated with \\[AF_INET\\]([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[0-9]{4,6})`, "g");
 const CERTIFICATE_DISCONNECTED_REGEX = id => new RegExp(`([2-9][0-9]{3}-[0-1][0-9]-[0-9]{1,2} [0-2][0-9]:[0-5][0-9]:[0-5][0-9]) ${id}.+client-instance exiting`, "g");
 const CERTIFICATE_HARDWARE_ADDRESS_REGEX = addr => new RegExp(`([2-9][0-9]{3}-[0-1][0-9]-[0-9]{1,2} [0-2][0-9]:[0-5][0-9]:[0-5][0-9]) ${addr.replaceAll(".", "\\.")} peer info: IV_HWADDR=([a-z0-9]{2}:[a-z0-9]{2}:[a-z0-9]{2}:[a-z0-9]{2}:[a-z0-9]{2}:[a-z0-9]{2})`, "g");
+const MAX_RETRIES = 5;
 const REMOVE_PROPERTIES = [
     "_id",
     "passwordHash",
@@ -101,7 +106,30 @@ let guestInviteCodes = [];
 let guestIds = [];
 
 function createId() {
-    return Math.random().toString(36).split(".")[1].toUpperCase();
+    const id = Math.random().toString(36).split(".")[1].toUpperCase();
+    usedIds.push(id);
+    return id;
+}
+
+function cleanOutput(value) {
+    [].concat(value).forEach(item => REMOVE_PROPERTIES.forEach(property => delete item[property]));
+    return value;
+}
+
+function updateIp(ip) {
+    let mutedIp = mutedIps.find(x => x.ip === ip);
+    if (!mutedIp) {
+        mutedIp = {
+            ip,
+            retries: 0
+        };
+        mutedIps.push(mutedIp);
+    }
+    mutedIp.retries++;
+}
+
+function isMuted(ip) {
+    return mutedIps.some(x => x.ip === ip && x.retries >= MAX_RETRIES);
 }
 
 function checkToken(token) {
@@ -566,11 +594,6 @@ function getCertificateById(username, type, id) {
     });
 }
 
-function cleanOutput(value) {
-    [].concat(value).forEach(item => REMOVE_PROPERTIES.forEach(property => delete item[property]));
-    return value;
-}
-
 function createCertificateEndpoint(action, path, fn, isAuthenticated = true) {
     createEndpoint(action, path, (req, res) => {
         res.setHeader("Content-Type", "application/x-openvpn-profile");
@@ -584,8 +607,18 @@ function createEndpoint(action, path, fn, isAuthenticated = true, isAdmin = fals
     app[action](`/api/${path}`, (req, res) => {
         new Promise(resolve => {
             if (isAuthenticated) {
-                checkToken(req.get("Authorization") || req.query.authToken).then(user => {
+                const authToken = req.get("Authorization") || req.query.authToken;
+                const ip = req.ip;
+                if (!ip || isMuted(ip)) {
+                    res.status(401)
+                    res.end(JSON.stringify({}));
+                    return;
+                }
+                checkToken(authToken).then(user => {
                     if (!user) {
+                        if (!usedIds.includes(authToken)) {
+                            updateIp(ip);
+                        }
                         res.status(401);
                         res.end(JSON.stringify({}));
                         return;
@@ -787,14 +820,19 @@ createEndpoint("post", "users/login", (req, res) => {
     return new Promise(resolve => {
         let username = req.body.username;
         let password = req.body.password;
+        let ip = req.ip;
+        if (!ip || isMuted(ip)) {
+            res.status(401);
+            res.end(JSON.stringify({}));
+            return;
+        }
         authenticate(username, password).then(id => {
             res.status(id ? 200 : 401);
             if (id) {
                 updateUserDirectories(username).then(() => resolve({ id }));
             } else {
-                resolve({
-                    id
-                });
+                updateIp(ip);
+                resolve({});
             }
         });
     });
@@ -877,6 +915,10 @@ if (!headless) {
 
 setInterval(() => checkConnectedGuestCertificates(), GUEST_CHECK_INT);
 setInterval(() => resolveLinks(), RESOLVE_LINKS_INT);
+setInterval(() => {
+    mutedIps = [];
+    usedIds = [];
+}, CLEAR_CACHE_INT);
 
 server.setTimeout(GATEWAY_TIMEOUT);
 server.listen(port);
