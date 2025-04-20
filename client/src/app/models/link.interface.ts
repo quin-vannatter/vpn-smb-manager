@@ -5,4 +5,5 @@ export interface Link {
     category: string;
     subCategory: string | null;
     locked?: boolean;
+    committed?: boolean;
 }

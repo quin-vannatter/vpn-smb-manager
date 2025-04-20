@@ -6,6 +6,7 @@ import { UserService } from '../services/user.service';
 import { first } from 'rxjs';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { TorrentService } from '../services/torrent.service';
+import { PersistentEntity } from '../classes/persistent-entity';
 
 export const PING_INT = 5000;
 
@@ -15,7 +16,8 @@ export const PING_INT = 5000;
   styleUrls: ['./links.component.css']
 })
 export class LinksComponent extends AppComponent {
-  linkTableData: Link[] = [];
+  private linkTableData: Link[] = [];
+  hiddenLinkData: PersistentEntity<string[]> = new PersistentEntity("hiddenLinks", []);
 
   isLoggedIn: boolean = false;
 
@@ -30,6 +32,10 @@ export class LinksComponent extends AppComponent {
         this.getLinks();
       }
     });
+  }
+
+  getLinkTableData() {
+    return this.linkTableData.filter(x => !this.hiddenLinkData.value?.some(y => x.id === y));
   }
 
   getLinks(): void {
@@ -67,5 +73,13 @@ export class LinksComponent extends AppComponent {
     if (event.checked) {
       link.subCategory = null;
     }
+  }
+
+  hideLink(link: Link) {
+    this.hiddenLinkData.value = this.hiddenLinkData.value?.filter(x => x !== link.id).concat(link.id) ?? [];
+  }
+
+  showLinks() {
+    this.hiddenLinkData.value = [];
   }
 }

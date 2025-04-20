@@ -10,6 +10,7 @@ import { TorrentService } from '../services/torrent.service';
 import { FormControl } from '@angular/forms';
 import { Torrent, TorrentSearch } from '../models/torrent.interface';
 import { Link } from '../models/link.interface';
+import { PersistentEntity } from '../classes/persistent-entity';
 
 export const PING_INT = 5000;
 
@@ -19,12 +20,13 @@ export const PING_INT = 5000;
   styleUrls: ['./torrents.component.css']
 })
 export class TorrentsComponent extends AppComponent {
-  
   search = new FormControl();
   isSearching: boolean = false;
 
   linkTableData: Link[] = [];
   torrentTableData: Torrent[] = [];
+  hiddenTorrentData: PersistentEntity<string[]> = new PersistentEntity("hiddenTorrents", []);
+
   searchTableData: TorrentSearch[] = [];
   noResults: boolean = false;
 
@@ -32,11 +34,12 @@ export class TorrentsComponent extends AppComponent {
   timeout?: NodeJS.Timeout;
 
   constructor(
-    private userService: UserService,
+    userService: UserService,
     private torrentService: TorrentService,
     private certificateService: CertificateService,
     private dialog: MatDialog) {
     super();
+
     userService.isLoggedIn().pipe(first()).subscribe(result => {
       this.isLoggedIn = result;
       if (this.isLoggedIn) {
@@ -53,6 +56,10 @@ export class TorrentsComponent extends AppComponent {
     return Object.keys(this.searchTableData?.[0] || {})
   }
 
+  getTorrentTableData() {
+    return this.torrentTableData.filter(x => !this.hiddenTorrentData.value?.some(y => x.id === y))
+  }
+
   getTorrentData(): void {
     this.torrentService.getTorrents().pipe(first()).subscribe(result => {
       if (result != undefined) {
@@ -63,10 +70,6 @@ export class TorrentsComponent extends AppComponent {
       }
       this.timeout = setTimeout(() => this.getTorrentData(), PING_INT);
     });
-  }
-
-  getTorrentsNoIdle() {
-    return this.torrentTableData.filter(x => x.status !== "Idle")
   }
 
   clearResults(): void {
@@ -110,5 +113,13 @@ export class TorrentsComponent extends AppComponent {
     const dialogRef = this.dialog.open(LoadingComponent);
     this.torrentService.removeTorrent(torrent.id).pipe(finalize(() => dialogRef.close()))
       .subscribe(() => this.getTorrentData());
+  }
+
+  hideTorrent(torrent: Torrent) {
+    this.hiddenTorrentData.value = this.hiddenTorrentData.value?.filter(x => x !== torrent.id).concat(torrent.id) ?? [];
+  }
+
+  showTorrents() {
+    this.hiddenTorrentData.value = [];
   }
 }

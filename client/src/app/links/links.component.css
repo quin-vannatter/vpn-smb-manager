@@ -40,7 +40,6 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    gap: 15px;
     mat-checkbox {
         flex: 0;
         margin: auto 0;

@@ -98,7 +98,8 @@ const Links = createWrapper("LINKS", [
     "label",
     "category",
     "subCategory",
-    "link"
+    "link",
+    "committed"
 ], db);
 
 let inviteCodes = [];
@@ -371,7 +372,7 @@ function resolveLinks() {
                         });
                     });
                     Links.find().then(async links => {
-                        const promises = links.map(entry => new Promise(resolve => {
+                        let promises = links.map(entry => new Promise(resolve => {
                             const linkLocation = getLinkLocation(entry);
                             const newLink = `${linkLocation}/${entry.name}`;
                             if (entry.link !== newLink) {
@@ -382,13 +383,24 @@ function resolveLinks() {
                                         id: entry.id
                                     }).then(() => resolve());
                                 });
+                            } else {
+                                resolve();
                             }
                         }));
                         for(const promise of promises) {
                             await promise;
                         }
 
-                        exec([__dirname + "/scripts/clear_empty.sh", TORRENT_LOCATION].join(" "), () => resolve());
+                        exec([__dirname + "/scripts/clear_empty.sh", TORRENT_LOCATION].join(" "), () => {
+                            if (links.some(x => x.committed === 1)) {
+                                executeList(async items => {
+                                    promises = links.filter(x => x.committed === 1 && !items.some(y => y.name === x.name)).map(link => deleteLink(link.id, true));
+                                    for (const promise of promises) {
+                                        await promise;
+                                    }
+                                });
+                            }
+                        });
                     });
                 });
             } else {
@@ -658,12 +670,14 @@ createEndpoint("get", "links", () => new Promise(resolve => Links.find().then(li
     name: x.name,
     category: x.category,
     subCategory: x.subCategory,
-    label: x.label
+    label: x.label,
+    committed: x.committed
 }))))));
 
 createEndpoint("put", "links", (req, _) => {
     return new Promise(resolve => {
         let link = req.body.link;
+        link.committed = link.committed ? 1 : 0;
         Links.findOne({
             id: link.id
         }).then(existingLink => {
@@ -678,8 +692,6 @@ createEndpoint("put", "links", (req, _) => {
         });
     });
 });
-
-createEndpoint("delete", "links/commit/:id", (req, _) => deleteLink(req.params.id, true));
 
 createEndpoint("delete", "links/:id", (req, _) => deleteLink(req.params.id));
 

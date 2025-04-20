@@ -49,9 +49,9 @@ import { LinksComponent } from './links/links.component';
     BrowserModule,
     AppRoutingModule,
     BrowserAnimationsModule,
-    HttpClientModule,
     FormsModule,
     ReactiveFormsModule,
+    HttpClientModule,
 
     MatTableModule,
     MatMenuModule,
