@@ -34,9 +34,9 @@
     </div>
   </div>
   <div class="content-card" *ngIf="isMobile() && (getTorrentTableData()?.length ?? 0) > 0">
-    <mat-card class="content-card" *ngFor="let element of getTorrentTableData()">
+    <mat-card class="content-card torrent-card" *ngFor="let element of getTorrentTableData()">
       <div class="content-column card-title">
-        <span style="flex:1;">{{element.name}}</span>
+        <span>{{element.name}}</span>
         <button mat-icon-button (click)="deleteTorrent(element)"><mat-icon>delete</mat-icon></button>
         <button mat-icon-button (click)="hideTorrent(element)"><mat-icon>visibility_off</mat-icon></button>
       </div>

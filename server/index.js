@@ -53,6 +53,8 @@ const GUEST_CHECK_INT = 1000 * 60 * 3;
 const TOKEN_LIFESPAN = 3;
 const INVITE_TIMEOUT = 1000 * 60 * 5;
 const RESOLVE_LINKS_INT = 1000 * 10;
+const CHECK_COUNT = 3;
+const CHECK_LINK_INT = 1000 * 3;
 const USERNAME_REXEX = /^[a-z_]{3,25}$/;
 const PASSWORD_REGEX = /^.{4,50}$/;
 const CERTIFICATE_CONNECTED_REGEX = id => new RegExp(`([2-9][0-9]{3}-[0-1][0-9]-[0-9]{1,2} [0-2][0-9]:[0-5][0-9]:[0-5][0-9]).+\\[${id}\\] Peer Connection Initiated with \\[AF_INET\\]([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[0-9]{4,6})`, "g");
@@ -394,7 +396,22 @@ function resolveLinks() {
                         exec([__dirname + "/scripts/clear_empty.sh", TORRENT_LOCATION].join(" "), () => {
                             if (links.some(x => x.committed === 1)) {
                                 executeList(async items => {
-                                    promises = links.filter(x => x.committed === 1 && !items.some(y => y.name === x.name)).map(link => deleteLink(link.id, true));
+                                    let checkLink = async link => new Promise(resolve => setTimeout(() => executeList(items => resolve(!items.some(item => item.name === link.name))), CHECK_LINK_INT));
+                                    promises = links.filter(x => x.committed === 1 && !items.some(y => y.name === x.name)).map(link => new Promise(async resolve => {
+                                        let count = 0;
+                                        let canDelete;
+                                        console.log(link.name);
+                                        do {
+                                            canDelete = await checkLink(link);
+                                            console.log(canDelete, count);
+                                        } while(count++ < CHECK_COUNT && canDelete);
+                                        if (canDelete) {
+                                            console.log("deleting");
+                                            await deleteLink(link.id, true);
+                                        }
+                                        resolve();
+                                    }));
+
                                     for (const promise of promises) {
                                         await promise;
                                     }
@@ -926,7 +943,7 @@ if (!headless) {
 }
 
 setInterval(() => checkConnectedGuestCertificates(), GUEST_CHECK_INT);
-setInterval(() => resolveLinks(), RESOLVE_LINKS_INT);
+setInterval(async () => await resolveLinks(), RESOLVE_LINKS_INT);
 setInterval(() => {
     mutedIps = [];
     usedIds = [];
