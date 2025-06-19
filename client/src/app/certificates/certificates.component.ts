@@ -126,7 +126,6 @@ export class CertificatesComponent extends AppComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log("destroy")
     this.destroySubject.next();
     this.destroySubject.complete();
     this.destroySubject.closed = true;

@@ -84,6 +84,7 @@
 .content-column {
     display: flex;
     flex-direction: row;
+    gap: 20px;
     div {
         display:flex;
         flex-wrap: nowrap;

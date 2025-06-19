@@ -5,36 +5,38 @@
     <button mat-icon-button (click)="showLinks()"><mat-icon>visibility</mat-icon></button>
   </div>
   <div class="content-card" *ngIf="(getLinkTableData()?.length ?? 0) > 0">
-    <mat-card *ngFor="let element of getLinkTableData()">
-      <div class="content-column">
+    <div class="content-card-row" *ngFor="let row of getLinkTableData(); trackBy: trackByInnerId">
+      <mat-card *ngFor="let element of row">
         <div class="content-column">
-          <span>{{element.name}}</span>
-        </div>
-        <mat-form-field>
-          <mat-label>Label</mat-label>
-          <input matInput [(ngModel)]="element.label" required="true">
-        </mat-form-field>
-        <div class="content-row">
+          <div class="content-column">
+            <span>{{element.name}}</span>
+          </div>
           <mat-form-field>
-            <mat-label>Subcategory</mat-label>
-            <input matInput [(ngModel)]="element.subCategory">
+            <mat-label>Label</mat-label>
+            <input matInput [(ngModel)]="element.label" required="true">
           </mat-form-field>
-          <mat-checkbox [disabled]="subCategoryCleared(element)" [checked]="subCategoryCleared(element)" 
-            (change)="updateSubCategory($event, element)">None</mat-checkbox>
+          <div class="content-row">
+            <mat-form-field>
+              <mat-label>Subcategory</mat-label>
+              <input matInput [(ngModel)]="element.subCategory">
+            </mat-form-field>
+            <mat-checkbox [disabled]="subCategoryCleared(element)" [checked]="subCategoryCleared(element)" 
+              (change)="updateSubCategory($event, element)">None</mat-checkbox>
+          </div>
+          <div class="content-row spread">
+            <mat-button-toggle-group [(ngModel)]="element.category">
+              <mat-button-toggle value="Movies">Movies</mat-button-toggle>
+              <mat-button-toggle value="Shows">Shows</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          <div class="content-row">
+            <mat-checkbox style="flex:1;" [checked]="element.committed ?? false" (change)="element.committed = !element.committed">Committed</mat-checkbox>
+            <button mat-button (click)="hideLink(element);"><mat-icon>visibility_off</mat-icon></button>
+            <button [disabled]="element.locked" mat-button (click)="deleteLink(element);"><mat-icon>delete</mat-icon></button>
+            <button mat-button (click)="updateLink(element);"><mat-icon>save</mat-icon></button>
+          </div>
         </div>
-        <div class="content-row spread">
-          <mat-button-toggle-group [(ngModel)]="element.category">
-            <mat-button-toggle value="Movies">Movies</mat-button-toggle>
-            <mat-button-toggle value="Shows">Shows</mat-button-toggle>
-          </mat-button-toggle-group>
-        </div>
-        <div class="content-row">
-          <mat-checkbox style="flex:1;" [checked]="element.committed ?? false" (change)="element.committed = !element.committed">Committed</mat-checkbox>
-          <button mat-button (click)="hideLink(element);"><mat-icon>visibility_off</mat-icon></button>
-          <button [disabled]="element.locked" mat-button (click)="deleteLink(element);"><mat-icon>delete</mat-icon></button>
-          <button mat-button (click)="updateLink(element);"><mat-icon>save</mat-icon></button>
-        </div>
-      </div>
-    </mat-card>
+      </mat-card>
+    </div>
   </div>
 </div>

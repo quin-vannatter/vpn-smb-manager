@@ -400,13 +400,10 @@ function resolveLinks() {
                                     promises = links.filter(x => x.committed === 1 && !items.some(y => y.name === x.name)).map(link => new Promise(async resolve => {
                                         let count = 0;
                                         let canDelete;
-                                        console.log(link.name);
                                         do {
                                             canDelete = await checkLink(link);
-                                            console.log(canDelete, count);
                                         } while(count++ < CHECK_COUNT && canDelete);
                                         if (canDelete) {
-                                            console.log("deleting");
                                             await deleteLink(link.id, true);
                                         }
                                         resolve();

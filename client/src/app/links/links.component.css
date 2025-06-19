@@ -15,7 +15,7 @@
     padding: 3px;
     white-space: nowrap;
     background-color: #424242;
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid #2c2c2c;
 }
 
 .card-container {
@@ -23,7 +23,7 @@
 }
 
 .content-card {
-    width: fit-content;
+    width: 100%;
     flex-wrap: wrap;
     display: flex;
     flex-direction: row;
@@ -33,9 +33,16 @@
     }
 }
 
+.content-card-row {
+    width: 100%;
+    gap: 20px;
+    display: flex;
+    flex-direction: row;
+}
+
 .content-column {
     display: flex;
-    gap: 15px;
+    gap: 20px;
     flex-direction: column;
 }
 
