@@ -1,11 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements OnDestroy {
+  private destroy = new Subject<void>();
+
+  ngOnDestroy(): void {
+    this.destroy.next();
+    this.destroy.complete();
+    this.destroy.closed = true;
+  }
+
+  finished() {
+    return this.destroy;
+  }
 
   selectValue(elementRef: EventTarget | null, value?: string): void {
     if (elementRef) {

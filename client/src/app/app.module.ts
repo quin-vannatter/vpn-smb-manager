@@ -31,6 +31,8 @@ import { TorrentService } from './services/torrent.service';
 import { TorrentsComponent } from './torrents/torrents.component';
 import { LinkService } from './services/link.service';
 import { LinksComponent } from './links/links.component';
+import { DirectoriesComponent } from './directories/directories.component';
+import { MessageComponent } from './message/message.component';
 
 @NgModule({
   declarations: [
@@ -39,11 +41,13 @@ import { LinksComponent } from './links/links.component';
     LoginComponent,
     MainComponent,
     TorrentsComponent,
+    DirectoriesComponent,
     LinksComponent,
     CertificatesComponent,
     PasswordPromptComponent,
     LoadingComponent,
-    ServerInfoComponent
+    ServerInfoComponent,
+    MessageComponent
   ],
   imports: [
     BrowserModule,

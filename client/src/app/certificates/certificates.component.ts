@@ -1,9 +1,9 @@
-import { Component, Inject, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { AppComponent } from '../app.component';
 import { DeviceService } from '../services/device.service';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { Certificate } from '../models/certificate.interface';
-import { BehaviorSubject, concat, debounceTime, filter, first, Observable, Subject, Subscription, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, debounceTime, filter, first, takeUntil } from 'rxjs';
 import { Device } from '../models/device.interface';
 import { LoadingComponent } from '../loading/loading.component';
 import { CertificateService } from '../services/certificate.service';
@@ -15,14 +15,12 @@ import { PING_INT } from '../main/main.component';
   templateUrl: './certificates.component.html',
   styleUrls: ['./certificates.component.css']
 })
-export class CertificatesComponent extends AppComponent implements OnDestroy {
+export class CertificatesComponent extends AppComponent {
 
   public devices: Device[] = [];
   public certificates: Certificate[] = [];
   timeout?: NodeJS.Timeout;
   private deviceMap: { [s:string]: BehaviorSubject<string | undefined> } = {};
-
-  private destroySubject: Subject<void> = new Subject<void>();
 
   constructor(private deviceService: DeviceService, 
     private certificateService: CertificateService, private dialog: MatDialog) {
@@ -47,7 +45,7 @@ export class CertificatesComponent extends AppComponent implements OnDestroy {
         if (this.timeout != undefined) {
           clearTimeout(this.timeout);
         }
-        if (!this.destroySubject.closed) {
+        if (!this.finished().closed) {
           this.timeout = setTimeout(() => this.getCertificateDate(), PING_INT);
         }
       });
@@ -121,13 +119,7 @@ export class CertificatesComponent extends AppComponent implements OnDestroy {
   }
 
   watchForUpdates(mac: string, subject: BehaviorSubject<string | undefined>) {
-    subject.pipe(filter(x => x !== undefined && x !== null), debounceTime(600), takeUntil(this.destroySubject))
+    subject.pipe(filter(x => x !== undefined && x !== null), debounceTime(600), takeUntil(this.finished()))
       .subscribe(name => this.deviceService.createOrUpdateDevice(name || '', mac).pipe(first()).subscribe());
-  }
-
-  ngOnDestroy(): void {
-    this.destroySubject.next();
-    this.destroySubject.complete();
-    this.destroySubject.closed = true;
   }
 }

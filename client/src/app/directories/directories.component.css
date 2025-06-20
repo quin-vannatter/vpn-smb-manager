@@ -1,0 +1,59 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 20px;
+}
+
+
+.action-content-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    white-space: nowrap;
+    background-color: #424242;
+    border-bottom: 1px solid #2c2c2c;
+}
+
+.card-container {
+    padding: 15px;
+}
+
+.content-card {
+    width: 100%;
+    flex-wrap: wrap;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    mat-card {
+        width: 100%;
+    }
+}
+
+.content-card-row {
+    width: 100%;
+    gap: 20px;
+    display: flex;
+    flex-direction: row;
+}
+
+.content-column {
+    display: flex;
+    gap: 20px;
+    flex-direction: column;
+}
+
+.content-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 10px;
+    span {
+        word-break: break-all;
+        margin: auto 0;
+        width: 100%;
+    }
+}

@@ -9,7 +9,6 @@ import { ServerInfoComponent } from '../server-info/server-info.component';
 import { CertificateService } from '../services/certificate.service';
 import { UserService } from '../services/user.service';
 import { CertificatesComponent } from '../certificates/certificates.component';
-import { TorrentService } from '../services/torrent.service';
 
 export const PING_INT = 5000;
 

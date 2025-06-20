@@ -1,0 +1,26 @@
+<div class="container" *ngIf="isLoggedIn && currentUser?.isAdmin">
+  <div class="action-content-row">
+    <button mat-icon-button routerLink="/torrents"><mat-icon>cloud</mat-icon></button>
+    <button mat-icon-button *ngIf="nav.length > 0" (click)="navigate()"><mat-icon>arrow_back</mat-icon></button>
+    <button mat-icon-button (click)="refreshData()"><mat-icon>refresh</mat-icon></button>
+  </div>
+  <div class="content-card" *ngIf="(getCurrentDirectory()?.length ?? 0) > 0">
+    <div class="content-card-row" *ngFor="let row of getCurrentDirectoryGroups(); trackBy: trackByInnerId">
+      <mat-card *ngFor="let element of row"  [style.backgroundColor]="isDirectoryEmpty(element) ? '#424242' : '#265c14'">
+        <div class="content-column">
+          <div class="content-row">
+            <span (click)="navigate(element)" [style.cursor]="isDirectoryEmpty(element) ? 'unset' : 'pointer'">{{element}}</span>
+            <button *ngIf="currentUser?.isAdmin" class="content-actions" mat-icon-button [matMenuTriggerFor]="menu">
+              <mat-icon>menu</mat-icon>
+            </button>
+            <mat-menu #menu>
+              <button mat-menu-item *ngFor="let action of actions" [disabled]="executing" (click)="executeAction(action, element)">
+                {{action}}
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

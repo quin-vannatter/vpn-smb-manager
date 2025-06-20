@@ -3,7 +3,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { finalize, first } from 'rxjs';
 import { AppComponent } from '../app.component';
 import { LoadingComponent } from '../loading/loading.component';
-import { User } from '../models/user.interface';
 import { CertificateService } from '../services/certificate.service';
 import { UserService } from '../services/user.service';
 import { TorrentService } from '../services/torrent.service';

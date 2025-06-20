@@ -18,7 +18,6 @@ export const PING_INT = 5000;
 })
 export class LinksComponent extends AppComponent {
   private linkTableData: Link[] = [];
-  private columnLinkTableData: Link[][] = [];
   hiddenLinkData: PersistentEntity<string[]> = new PersistentEntity("hiddenLinks", []);
 
   isLoggedIn: boolean = false;
@@ -45,12 +44,11 @@ export class LinksComponent extends AppComponent {
 
   getLinkTableData() {
     var content = this.linkTableData.filter(x => !this.hiddenLinkData.value?.some(y => x.id === y)).sort((a, b) => a.name < b.name ? -1 : 1);
-    this.columnLinkTableData = new Array(Math.ceil(content.length / this.columnCount)).fill(0)
+    return new Array(Math.ceil(content.length / this.columnCount)).fill(0)
       .map((_, i) => content.slice(i * this.columnCount, (i + 1) * this.columnCount));
-    return this.columnLinkTableData;
   }
 
-  trackByInnerId(index: number, items: Link[]) {
+  trackByInnerId(_: number, items: Link[]) {
     return items.map(x => x.id).join(";");
   }
 

@@ -283,8 +283,8 @@ function getConnectionInfo(id, stdout) {
                 addr: match[2],
                 connected: true
             })
-        } catch {
-            // Do nothing.
+        } catch(err) {
+            console.log(err);
         }
     }
     while((match = disconnectedRegex.exec(stdout)) !== null) {
@@ -293,8 +293,8 @@ function getConnectionInfo(id, stdout) {
                 date: new Date(match[1]),
                 connected: false
             });
-        } catch {
-            // Do nothing.
+        } catch(err) {
+            console.log(err);
         }
     }
     const addr = connectionResults.filter(x => x.connected).sort((a,b) => b.date - a.date)?.[0]?.addr;
@@ -307,8 +307,8 @@ function getConnectionInfo(id, stdout) {
                     addr: match[2]
                 })
             }
-        } catch {
-            // Do nothing.
+        } catch(err) {
+            console.log(err);
         }
     }
     return {
@@ -328,6 +328,7 @@ function getConnectedCertificates(ids) {
                 })
                 resolve(result);
             } else {
+                console.log(err);
                 resolve([]);
             }
         });
@@ -352,6 +353,43 @@ function deleteLink(id, commit = false) {
             }
         });
     });
+}
+
+function listDirectories() {
+    return new Promise(resolve => {
+        exec([__dirname + "/scripts/list_directories.sh", TORRENT_LOCATION].join(" "), (err, stdout) => {
+            if (!err) {
+                const results = stdout.split('\n').map(x => x.split("/").slice(1));
+                const result = {};
+                results.forEach(item => {
+                    let ptr = result;
+                    item.forEach(x => {
+                        if (ptr[x] == undefined) {
+                            ptr[x] = {};
+                        }
+                        ptr = ptr[x];
+                    });
+                });
+                resolve(result);
+            } else {
+                console.log(err);
+                resolve({});
+            }
+        })
+    });
+}
+
+function listDirectoryActions() {
+    return new Promise(resolve => {
+        exec(__dirname + "/scripts/list_actions.sh", (err, stdout) => {
+            if (!err) {
+                resolve(stdout.split("\n").filter(x => x?.trim().length > 0 ?? false));
+            } else {
+                console.log(err);
+                resolve([]);
+            }
+        })
+    })
 }
 
 function resolveLinks() {
@@ -418,6 +456,7 @@ function resolveLinks() {
                     });
                 });
             } else {
+                console.log(err);
                 resolve();
             }
         });
@@ -431,12 +470,10 @@ function getLinkLocation(link) {
 function createSmbUser(username, smbPassword) {
     return new Promise(resolve => {
         exec([__dirname + "/scripts/create_user.sh", username, smbPassword].join(" "), (err) => {
-            if (!err) {
-                resolve();
-            } else {
+            if (err) {
                 console.error(err);
-                resolve();
             }
+            resolve();
         });
     });
 }
@@ -444,12 +481,10 @@ function createSmbUser(username, smbPassword) {
 function updateUserDirectories(username) {
     return new Promise(resolve => {
         exec([__dirname + "/scripts/update_shares.sh", username].join(" "), (err) => {
-            if (!err) {
-                resolve();
-            } else {
+            if (err) {
                 console.error(err);
-                resolve();
             }
+            resolve();
         });
     })
 }
@@ -457,12 +492,10 @@ function updateUserDirectories(username) {
 function removeSmbUser(username) {
     return new Promise(resolve => {
         exec([__dirname + "/scripts/remove_user.sh", username].join(" "), (err) => {
-            if (!err) {
-                resolve();
-            } else {
+            if (err) {
                 console.error(err);
-                resolve();
             }
+            resolve();
         });
     });
 }
@@ -530,10 +563,15 @@ function deleteCertificates(username) {
 
 function deleteCertificateById(id) {
     return new Promise(resolve => {
-        exec([__dirname + "/scripts/revoke_certificate.sh", __dirname, id].join(" "), () => {
-            Certificate.delete({
-                id
-            }).then(() => resolve());
+        exec([__dirname + "/scripts/revoke_certificate.sh", __dirname, id].join(" "), err => {
+            if (!err) {
+                Certificate.delete({
+                    id
+                }).then(() => resolve());
+            } else {
+                console.log(err);
+                resolve();
+            }
         });
     })
 }
@@ -606,6 +644,19 @@ function executeRemove(callback, id) {
         } catch {}
         handleOutput(err, response, callback)
     });
+}
+
+function executeAction(path, action) {
+    return new Promise(resolve => {
+        exec([__dirname + "/scripts/execute_action.sh", TORRENT_LOCATION, `'${path}'`, action].join(" "), (err, stdout, stderr) => {
+            if (!err) {
+                resolve({ response: `${stdout}\n${stderr}` });
+            } else {
+                console.log(err);
+                resolve({});
+            }
+        })
+    })
 }
 
 function getCertificateById(username, type, id) {
@@ -687,6 +738,20 @@ createEndpoint("get", "links", () => new Promise(resolve => Links.find().then(li
     label: x.label,
     committed: x.committed
 }))))));
+
+createEndpoint("get", "directories", listDirectories, true, true);
+
+createEndpoint("get", "directories/actions", listDirectoryActions, true, true)
+
+createEndpoint("post", "directories/execute", req => {
+    return new Promise(resolve => {
+        let action = req.body.action;
+        let path = req.body.path;
+        if (action?.trim().length > 0 && path?.trim().length > 0) {
+            resolve(executeAction(path, action));
+        }
+    });
+}, true, true)
 
 createEndpoint("put", "links", (req, _) => {
     return new Promise(resolve => {
@@ -949,3 +1014,5 @@ setInterval(() => {
 server.setTimeout(GATEWAY_TIMEOUT);
 server.listen(port);
 console.log(`Running on Port: ${port}`);
+
+listDirectories();
