@@ -1,14 +1,15 @@
 <div class="container" *ngIf="isLoggedIn">
   <div class="action-content-row">
     <button mat-icon-button routerLink="/home"><mat-icon>home</mat-icon></button>
-    <button mat-icon-button routerLink="/links"><mat-icon>description</mat-icon></button>
-    <button mat-icon-button routerLink="/directories"><mat-icon>terminal</mat-icon></button>
     <button mat-icon-button (click)="showTorrents()"><mat-icon>visibility</mat-icon></button>
     <button mat-icon-button (click)="clearResults()"><mat-icon>clear</mat-icon></button>
     <mat-form-field appearance="outline" class="search-input">
       <input matInput [formControl]="search" placeholder="Search" pattern="^.{3}.+$" required>
     </mat-form-field>
     <button mat-icon-button (click)="searchTorrents()" [disabled]="!search.valid || isSearching"><mat-icon>search</mat-icon></button>
+    <button mat-icon-button (click)="searchImdb()" [disabled]="!search.valid || isSearching"><mat-icon>star</mat-icon></button>
+    <button mat-icon-button routerLink="/directories"><mat-icon>terminal</mat-icon></button>
+    <button mat-icon-button routerLink="/links"><mat-icon>description</mat-icon></button>
   </div>
   <div *ngIf="!isMobile() && (getTorrentTableData()?.length ?? 0) > 0">
     <div>
@@ -102,6 +103,30 @@
           <span>{{element.date}}</span>
           <span>{{element.files}}</span>
         </div>
+      </div>
+    </mat-card>
+  </div>
+  <div *ngIf="!isMobile() && (imdbSearchTableData?.d?.length ?? 0) > 0">
+    <div class="content-table">
+      <div class="content-row title">
+        <img width="100px" [style.visibility]="'hidden'"/>
+        <div style="flex:1;"><span>Name</span></div>
+        <div style="min-width:70px;"><span>Description</span></div>
+        <div style="min-width:70px;"><span>Year</span></div>
+      </div>
+      <div class="content-row" *ngFor="let element of imdbSearchTableData?.d ?? []">
+        <img width="100px" [src]="element?.i?.imageUrl" (click)="searchTorrents(element.id)"/>
+        <div style="flex:1;"><span [attr.title]="element.l">{{element.l}}</span></div>
+        <div style="min-width:70px;"><span [attr.title]="element.s">{{element.s}}</span></div>
+        <div style="min-width:70px;"><span [attr.title]="element.y">{{element.y}}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="content-card" *ngIf="isMobile() && (imdbSearchTableData?.d?.length ?? 0) > 0">
+    <mat-card class="content-card image-card" *ngFor="let element of imdbSearchTableData?.d ?? []" (click)="searchTorrents(element.id)" [style.backgroundImage]="'url(' + element?.i?.imageUrl + ')'">
+      <div class="content-header card-title">
+        <span>{{element.l}}{{element.y ? ', ' + element.y : ''}}</span>
+        <span><i>{{element.s}}</i></span>
       </div>
     </mat-card>
   </div>

@@ -7,6 +7,7 @@ import { DirectoryService } from '../services/directory.service';
 import { User } from '../models/user.interface';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageComponent } from '../message/message.component';
+import { ConfirmationPromptComponent } from '../confirmation-prompt/confirmation-prompt.component';
 
 export const PING_INT = 5000;
 
@@ -65,12 +66,20 @@ export class DirectoriesComponent extends AppComponent {
   executeAction(action: string, directory: string) {
     if (this.currentUser?.isAdmin && !this.executing) {
       this.executing = true;
-      let path = this.getNavPath(directory);
-      this.directoryService.executeAction(path, action)
-        .pipe(first(), finalize(() => this.executing = false)).subscribe(result => 
-        this.dialog.open(MessageComponent, {
-          data: result
-        }));
+      this.dialog.open(ConfirmationPromptComponent, {
+        data: `Are you sure you wish to execute '${action}'?`
+      }).afterClosed().pipe(first()).subscribe(continueExecute => {
+        if (continueExecute) {
+          let path = this.getNavPath(directory);
+          this.directoryService.executeAction(path, action)
+            .pipe(first(), finalize(() => this.executing = false)).subscribe(result => 
+            this.dialog.open(MessageComponent, {
+              data: result
+            }));
+        } else {
+          this.executing = false;
+        }
+      });
     }
   }
 

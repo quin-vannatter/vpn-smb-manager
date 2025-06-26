@@ -26,6 +26,11 @@
     }
 }
 
+.content-header {
+    display: flex;
+    flex-direction: column;
+}
+
 .no-results {
     margin: auto;
 }
@@ -96,4 +101,18 @@
 .content-row * {
     display: flex;
     align-items: center;
+}
+
+.image-card {
+    background-size: 150px auto;
+    background-repeat: repeat-y;
+    background-position: right center;
+    position: relative;
+    min-height: 150px;
+}
+
+.image-cover {
+    background-color: rgba(0, 0, 0, 0.7);
+    inset: 0;
+    padding: 20px;
 }

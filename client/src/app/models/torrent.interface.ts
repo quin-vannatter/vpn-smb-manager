@@ -19,3 +19,18 @@ export interface TorrentSearch {
     date: string;
     files: string;
 }
+
+export interface ImdbTorrentSearch {
+    d: {
+        i: {
+            height: number;
+            imageUrl: string;
+            width: number;
+        },
+        id: string;
+        l: string;
+        q: string;
+        y: number;
+        s: string;
+    }[]
+}

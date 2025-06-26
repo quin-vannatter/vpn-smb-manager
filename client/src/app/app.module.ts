@@ -33,6 +33,7 @@ import { LinkService } from './services/link.service';
 import { LinksComponent } from './links/links.component';
 import { DirectoriesComponent } from './directories/directories.component';
 import { MessageComponent } from './message/message.component';
+import { ConfirmationPromptComponent } from './confirmation-prompt/confirmation-prompt.component';
 
 @NgModule({
   declarations: [
@@ -47,7 +48,8 @@ import { MessageComponent } from './message/message.component';
     PasswordPromptComponent,
     LoadingComponent,
     ServerInfoComponent,
-    MessageComponent
+    MessageComponent,
+    ConfirmationPromptComponent
   ],
   imports: [
     BrowserModule,

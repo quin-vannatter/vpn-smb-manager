@@ -417,7 +417,7 @@ function resolveLinks() {
                             const newLink = `${linkLocation}/${entry.name}`;
                             if (entry.link !== newLink) {
                                 const oldLink = entry.link;
-                                exec([__dirname + "/scripts/resolve_link.sh", oldLink, linkLocation, entry.location, newLink].map(x => `"${x}"`).join(" "), (err, _, stderr) => {
+                                exec([__dirname + "/scripts/resolve_link.sh", oldLink, linkLocation, entry.location, newLink].map(x => `"${x}"`).join(" "), () => {
                                     entry.link = newLink;
                                     Links.update(entry, {
                                         id: entry.id
@@ -612,9 +612,9 @@ function executeList(callback) {
     });
 }
 
-function executeSearch(callback, search) {
+function executeSearch(callback, search, useImdb = false) {
     try {
-        exec([__dirname + "/scripts/search.sh", `\"${search}\"`].join(" "), (err, stdout) => {
+        exec([__dirname + `/scripts/search${useImdb ? "_imdb" : ""}.sh`, `\"${search}\"`].join(" "), (err, stdout) => {
             let response = [];
             try {
                 response = JSON.parse(stdout)
@@ -648,15 +648,9 @@ function executeRemove(callback, id) {
 
 function executeAction(path, action) {
     return new Promise(resolve => {
-        exec([__dirname + "/scripts/execute_action.sh", TORRENT_LOCATION, `'${path}'`, action].join(" "), (err, stdout, stderr) => {
-            if (!err) {
-                resolve({ response: `${stdout}\n${stderr}` });
-            } else {
-                console.log(err);
-                resolve({});
-            }
-        })
-    })
+        exec([__dirname + "/scripts/execute_action.sh", TORRENT_LOCATION, `'${path}'`, action].join(" "), (_, stdout, stderr) => 
+            resolve({ response: `${stdout}\n${stderr}` }))
+    });
 }
 
 function getCertificateById(username, type, id) {
@@ -804,7 +798,8 @@ createCertificateEndpoint("get", "certificates/guest/download/:id/:type", req =>
 
 createEndpoint("get", "torrents", () => new Promise(resolve => executeList(resolve)));
 
-createEndpoint("get", "torrents/search/:search", req => new Promise(resolve => executeSearch(resolve, decodeURIComponent(req.params.search))));
+createEndpoint("get", "torrents/search/:useImdb/:search", req => new Promise(resolve => 
+    executeSearch(resolve, decodeURIComponent(req.params.search), req.params.useImdb === "true")));
 
 createEndpoint("post", "torrents", req => new Promise(resolve => executeAdd(resolve, req.body.magnet)));
 

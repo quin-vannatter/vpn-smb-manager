@@ -7,7 +7,7 @@ import { CertificateService } from '../services/certificate.service';
 import { UserService } from '../services/user.service';
 import { TorrentService } from '../services/torrent.service';
 import { FormControl } from '@angular/forms';
-import { Torrent, TorrentSearch } from '../models/torrent.interface';
+import { ImdbTorrentSearch, Torrent, TorrentSearch } from '../models/torrent.interface';
 import { Link } from '../models/link.interface';
 import { PersistentEntity } from '../classes/persistent-entity';
 
@@ -27,6 +27,7 @@ export class TorrentsComponent extends AppComponent {
   hiddenTorrentData: PersistentEntity<string[]> = new PersistentEntity("hiddenTorrents", []);
 
   searchTableData: TorrentSearch[] = [];
+  imdbSearchTableData?: ImdbTorrentSearch;
   noResults: boolean = false;
 
   isLoggedIn: boolean = false;
@@ -76,15 +77,17 @@ export class TorrentsComponent extends AppComponent {
     this.noResults = false;
   }
 
-  searchTorrents(): void {
-    if (this.search.valid && !this.isSearching) {
+  searchTorrents(term?: string): void {
+    if ((term != undefined || this.search.valid) && !this.isSearching) {
+      this.imdbSearchTableData = undefined;
       this.noResults = false;
       this.isSearching = true;
       const dialogRef = this.dialog.open(LoadingComponent);
-      this.torrentService.searchTorrents(this.search.value.trim()).pipe(finalize(() => {
+      this.torrentService.searchTorrents(term ?? this.search.value.trim()).pipe(first(), finalize(() => {
         this.isSearching = false;
         dialogRef.close();
-      })).subscribe(result => {
+      })).subscribe(result=> {
+        result = result as TorrentSearch[];
         if (result != undefined) {
           this.searchTableData = result.filter(x => x.seeders !== "0");
         }
@@ -95,13 +98,26 @@ export class TorrentsComponent extends AppComponent {
     }
   }
 
+  searchImdb(): void {
+    if (this.search.valid && !this.isSearching) {
+      this.searchTableData = [];
+      this.noResults = false;
+      this.isSearching = true;
+      const dialogRef = this.dialog.open(LoadingComponent);
+      this.torrentService.searchTorrents(this.search.value.trim(), true).pipe(first(), finalize(() => {
+        this.isSearching = false;
+        dialogRef.close();
+      })).subscribe(result => this.imdbSearchTableData = result as ImdbTorrentSearch);
+    }
+  }
+
   getPercentage(torrent: Torrent) {
     return /^[0-9]{1,3}/.exec(torrent.done)?.[0] ?? 0;
   }
 
   addTorrent(torrent: TorrentSearch): void {
     const dialogRef = this.dialog.open(LoadingComponent);
-    this.torrentService.addTorrent(torrent.magnet).pipe(finalize(() => dialogRef.close()))
+    this.torrentService.addTorrent(torrent.magnet).pipe(first(), finalize(() => dialogRef.close()))
       .subscribe(() => {
         this.searchTableData.splice(this.searchTableData.findIndex(x => x === torrent), 1);
         this.getTorrentData();
@@ -110,7 +126,7 @@ export class TorrentsComponent extends AppComponent {
 
   deleteTorrent(torrent: Torrent) {
     const dialogRef = this.dialog.open(LoadingComponent);
-    this.torrentService.removeTorrent(torrent.id).pipe(finalize(() => dialogRef.close()))
+    this.torrentService.removeTorrent(torrent.id).pipe(first(), finalize(() => dialogRef.close()))
       .subscribe(() => this.getTorrentData());
   }
 

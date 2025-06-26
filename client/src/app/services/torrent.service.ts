@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseService } from './base.service';
-import { Observable } from 'rxjs';
-import { Torrent, TorrentSearch } from '../models/torrent.interface';
+import { map, Observable } from 'rxjs';
+import { ImdbTorrentSearch, Torrent, TorrentSearch } from '../models/torrent.interface';
 import { MatDialog } from '@angular/material/dialog';
 
 @Injectable({
@@ -23,8 +23,8 @@ export class TorrentService extends BaseService {
     return this.get<Torrent[] | undefined>();
   }
 
-  searchTorrents(search: string): Observable<TorrentSearch[]> {
-    return this.get<TorrentSearch[]>(`search/${encodeURIComponent(search)}`)
+  searchTorrents(search: string, useImdb: boolean = false): Observable<TorrentSearch[] | ImdbTorrentSearch> {
+    return this.get<TorrentSearch[] | ImdbTorrentSearch>(`search/${useImdb}/${encodeURIComponent(search)}`);
   }
   
   addTorrent(magnet: string): Observable<any> {

@@ -9,4 +9,9 @@ case "$3" in
             sudo subtitles-downloader -f "$file" -l eng,ru;
         done
     ;;
+    delete)
+        for file in *; do
+            sudo rm -f "$file";
+        done
+    ;;
 esac
