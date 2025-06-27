@@ -115,7 +115,7 @@
         <div style="min-width:70px;"><span>Year</span></div>
       </div>
       <div class="content-row" *ngFor="let element of imdbSearchTableData?.d ?? []">
-        <img width="100px" [src]="element?.i?.imageUrl" (click)="searchTorrents(element.id)"/>
+        <img [style.cursor]="'pointer'" width="100px" [src]="element?.i?.imageUrl" (click)="searchTorrents(element.id)"/>
         <div style="flex:1;"><span [attr.title]="element.l">{{element.l}}</span></div>
         <div style="min-width:70px;"><span [attr.title]="element.s">{{element.s}}</span></div>
         <div style="min-width:70px;"><span [attr.title]="element.y">{{element.y}}</span></div>
