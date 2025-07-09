@@ -107,8 +107,15 @@ export class TorrentsComponent extends AppComponent {
       this.torrentService.searchTorrents(this.search.value.trim(), true).pipe(first(), finalize(() => {
         this.isSearching = false;
         dialogRef.close();
-      })).subscribe(result => this.imdbSearchTableData = result as ImdbTorrentSearch);
+      })).subscribe(result => {
+        this.imdbSearchTableData = result as ImdbTorrentSearch;
+        this.imdbSearchTableData.d = this.imdbSearchTableData.d.filter(x => x.qid && !["videoGame", "musicVideo"].includes(x.qid))
+      });
     }
+  }
+
+  resolveImage(url: string | undefined) {
+    return url ?? "assets/missing_image.png";
   }
 
   getPercentage(torrent: Torrent) {

@@ -30,6 +30,7 @@ export interface ImdbTorrentSearch {
         id: string;
         l: string;
         q: string;
+        qid: string;
         y: number;
         s: string;
     }[]

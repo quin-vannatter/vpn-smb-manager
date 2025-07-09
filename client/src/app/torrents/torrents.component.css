@@ -28,7 +28,18 @@
 
 .content-header {
     display: flex;
+    flex-direction: row;
+}
+
+.content-header-imdb {
+    display: flex;
     flex-direction: column;
+    width: 60%;
+    span {    
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
 }
 
 .no-results {
