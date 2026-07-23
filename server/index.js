@@ -1011,7 +1011,7 @@ createEndpoint("delete", "users/:username", req => {
 if (!headless) {
     app.get("*.*", express.static("./ui"))
     app.all("*", (_, res) => {
-        res.status(200).sendFile("/", { root: "./ui" });
+        res.status(200).sendFile("/", { root: "./ui/browser" });
     });
 }
 
