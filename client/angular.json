@@ -15,12 +15,12 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": "../server/ui",
             "index": "src/index.html",
-            "main": "src/main.ts",
-            "polyfills": "src/polyfills.ts",
+            "browser": "src/main.ts",
+            "polyfills": ["src/polyfills.ts"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
@@ -37,8 +37,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "6mb",
+                  "maximumError": "10mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -55,9 +55,7 @@
               "outputHashing": "all"
             },
             "development": {
-              "buildOptimizer": false,
               "optimization": false,
-              "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
@@ -66,17 +64,17 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "options": {
             "port": 8080,
             "host": "0.0.0.0"
           },
           "configurations": {
             "production": {
-              "browserTarget": "vpn-smb-manager-client:build:production"
+              "buildTarget": "vpn-smb-manager-client:build:production"
             },
             "development": {
-              "browserTarget": "vpn-smb-manager-client:build:development"
+              "buildTarget": "vpn-smb-manager-client:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -84,7 +82,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "vpn-smb-manager-client:build"
+            "buildTarget": "vpn-smb-manager-client:build"
           }
         },
         "test": {
@@ -108,5 +106,7 @@
       }
     }
   },
-  "defaultProject": "vpn-smb-manager-client"
+  "cli": {
+    "analytics": "6da62ab3-9d54-43ef-9324-56b8409625b0"
+  }
 }

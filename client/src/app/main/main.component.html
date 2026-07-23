@@ -35,7 +35,7 @@
       </mat-menu>
     </div>
   </div>
-  <div *ngIf="(userTableData?.length || 0) > 0">
+  <div *ngIf="userTableData.length > 0">
     <div class="action-content-row">
       <a mat-button href="{{getOpenVpnLink()}}"><mat-icon matBadge="1">app_shortcut</mat-icon> App</a>
       <button mat-button *ngIf="currentUser !== undefined" (click)="openCertificatesDialog()">

@@ -4,7 +4,7 @@
     <button mat-icon-button (click)="getLinks()"><mat-icon>refresh</mat-icon></button>
     <button mat-icon-button (click)="showLinks()"><mat-icon>visibility</mat-icon></button>
   </div>
-  <div class="content-card" *ngIf="(getLinkTableData()?.length ?? 0) > 0">
+  <div class="content-card" *ngIf="getLinkTableData().length > 0">
     <div class="content-card-row" *ngFor="let row of getLinkTableData(); trackBy: trackByInnerId">
       <mat-card *ngFor="let element of row">
         <div class="content-column">
@@ -27,6 +27,7 @@
             <mat-button-toggle-group [(ngModel)]="element.category">
               <mat-button-toggle value="Movies">Movies</mat-button-toggle>
               <mat-button-toggle value="Shows">Shows</mat-button-toggle>
+              <mat-button-toggle value="Music">Music</mat-button-toggle>
             </mat-button-toggle-group>
           </div>
           <div class="content-row">

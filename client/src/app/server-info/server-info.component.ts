@@ -2,11 +2,19 @@ import { Component, ElementRef, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { User } from '../models/user.interface';
 import { AppComponent } from '../app.component';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-server-info',
   templateUrl: './server-info.component.html',
-  styleUrls: ['./server-info.component.css']
+  styleUrls: ['./server-info.component.css'],
+  imports: [
+    MatInputModule,
+    MatFormFieldModule,
+    FormsModule
+  ]
 })
 export class ServerInfoComponent extends AppComponent {
 

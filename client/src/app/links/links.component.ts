@@ -4,17 +4,38 @@ import { Link } from '../models/link.interface';
 import { LinkService } from '../services/link.service';
 import { UserService } from '../services/user.service';
 import { first } from 'rxjs';
-import { MatCheckboxChange } from '@angular/material/checkbox';
+import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
 import { TorrentService } from '../services/torrent.service';
 import { PersistentEntity } from '../classes/persistent-entity';
 import { CertificateService } from '../services/certificate.service';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatCardModule } from '@angular/material/card';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatInputModule } from '@angular/material/input';
 
 export const PING_INT = 5000;
 
 @Component({
   selector: 'app-links',
   templateUrl: './links.component.html',
-  styleUrls: ['./links.component.css']
+  styleUrls: ['./links.component.css'],
+  imports: [
+    MatIconModule,
+    MatCheckboxModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatCardModule,
+    CommonModule,
+    RouterModule,
+    MatInputModule
+  ]
 })
 export class LinksComponent extends AppComponent {
   private linkTableData: Link[] = [];

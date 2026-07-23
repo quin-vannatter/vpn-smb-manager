@@ -1,3 +1,3 @@
 #!/bin/bash
 
-docker run -t imdb "$1"
+docker run --rm -t imdb "$1"

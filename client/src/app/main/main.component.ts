@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
-import { first, zip } from 'rxjs';
+import { first, Subscription, timer } from 'rxjs';
 import { AppComponent } from '../app.component';
 import { InviteCodeComponent } from '../invite-code/invite-code.component';
 import { LoadingComponent } from '../loading/loading.component';
@@ -9,13 +10,24 @@ import { ServerInfoComponent } from '../server-info/server-info.component';
 import { CertificateService } from '../services/certificate.service';
 import { UserService } from '../services/user.service';
 import { CertificatesComponent } from '../certificates/certificates.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterModule } from '@angular/router';
 
 export const PING_INT = 5000;
 
 @Component({
   selector: 'app-main',
   templateUrl: './main.component.html',
-  styleUrls: ['./main.component.css']
+  styleUrls: ['./main.component.css'],
+  imports: [
+    MatIconModule,
+    MatMenuModule,
+    CommonModule,
+    MatButtonModule,
+    RouterModule
+  ]
 })
 export class MainComponent extends AppComponent {
   currentUser?: User;
@@ -23,7 +35,7 @@ export class MainComponent extends AppComponent {
   guestCount: number = 0;
 
   isLoggedIn: boolean = false;
-  timeout?: NodeJS.Timeout;
+  timeout?: Subscription;
 
   constructor(
     private userService: UserService, 
@@ -52,9 +64,9 @@ export class MainComponent extends AppComponent {
       this.guestCount = result.guestCount;
       this.userTableData = users;
       if (this.timeout != undefined) {
-        clearTimeout(this.timeout);
+        this.timeout?.unsubscribe();
       }
-      this.timeout = setTimeout(() => this.getTableData(), PING_INT);
+      this.timeout = timer(PING_INT).subscribe(() => this.getTableData());
     });
   }
 

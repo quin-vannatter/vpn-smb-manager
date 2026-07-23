@@ -1,20 +1,34 @@
 import { Component, OnDestroy } from '@angular/core';
 import { AppComponent } from '../app.component';
 import { UserService } from '../services/user.service';
-import { finalize, first, fromEvent, Subject, takeUntil } from 'rxjs';
+import { finalize, first } from 'rxjs';
 import { CertificateService } from '../services/certificate.service';
 import { DirectoryService } from '../services/directory.service';
 import { User } from '../models/user.interface';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageComponent } from '../message/message.component';
 import { ConfirmationPromptComponent } from '../confirmation-prompt/confirmation-prompt.component';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterModule } from '@angular/router';
 
 export const PING_INT = 5000;
 
 @Component({
   selector: 'app-directories',
   templateUrl: './directories.component.html',
-  styleUrls: ['./directories.component.css']
+  styleUrls: ['./directories.component.css'],
+  imports: [
+    MatMenuModule,
+    MatIconModule,
+    MatCardModule,
+    CommonModule,
+    MatButtonModule,
+    RouterModule
+  ]
 })
 export class DirectoriesComponent extends AppComponent {
   currentUser?: User;

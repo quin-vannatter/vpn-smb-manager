@@ -1,25 +1,44 @@
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { finalize, first } from 'rxjs';
+import { finalize, first, Subscription, timer } from 'rxjs';
 import { AppComponent } from '../app.component';
 import { LoadingComponent } from '../loading/loading.component';
 import { CertificateService } from '../services/certificate.service';
 import { UserService } from '../services/user.service';
 import { TorrentService } from '../services/torrent.service';
-import { FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ImdbTorrentSearch, Torrent, TorrentSearch } from '../models/torrent.interface';
 import { Link } from '../models/link.interface';
 import { PersistentEntity } from '../classes/persistent-entity';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterModule } from '@angular/router';
+import { MatInputModule } from '@angular/material/input';
 
 export const PING_INT = 5000;
 
 @Component({
   selector: 'app-torrents',
   templateUrl: './torrents.component.html',
-  styleUrls: ['./torrents.component.css']
+  styleUrls: ['./torrents.component.css'],
+  imports: [
+    MatCardModule,
+    MatIconModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    CommonModule,
+    RouterModule,
+    MatButtonModule,
+    MatInputModule
+  ]
 })
 export class TorrentsComponent extends AppComponent {
   search = new FormControl();
+  youtubeLink = new FormControl();
+  youtubeLinkSubscription?: Subscription = undefined;
   isSearching: boolean = false;
 
   linkTableData: Link[] = [];
@@ -31,7 +50,7 @@ export class TorrentsComponent extends AppComponent {
   noResults: boolean = false;
 
   isLoggedIn: boolean = false;
-  timeout?: NodeJS.Timeout;
+  timeout?: Subscription;
 
   constructor(
     userService: UserService,
@@ -46,6 +65,10 @@ export class TorrentsComponent extends AppComponent {
         this.getTorrentData();
       }
     });
+
+    if (!this.youtubeLinkSubscription) {
+      this.youtubeLinkSubscription = this.youtubeLink.valueChanges.subscribe(() => this.downloadYoutube());
+    }
   }
 
   isMobile() {
@@ -66,15 +89,29 @@ export class TorrentsComponent extends AppComponent {
         this.torrentTableData = result as Torrent[];
       }
       if (this.timeout != undefined) {
-        clearTimeout(this.timeout);
+        this.timeout.unsubscribe();
+        this.timeout = undefined;
       }
-      this.timeout = setTimeout(() => this.getTorrentData(), PING_INT);
+      this.timeout = timer(PING_INT).subscribe(() => this.getTorrentData());
     });
   }
 
   clearResults(): void {
     this.searchTableData = [];
     this.noResults = false;
+  }
+
+  downloadYoutube(): void {
+    if (this.youtubeLink.valid && !this.isSearching) {
+      this.isSearching = true;
+      const dialogRef = this.dialog.open(LoadingComponent);
+      this.torrentService.downloadYoutube(this.youtubeLink.value.trim()).pipe(first(), finalize(() => {
+        this.isSearching = false;
+        dialogRef.close();
+      })).subscribe(() => {
+        this.youtubeLink.reset();
+      });
+    }
   }
 
   searchTorrents(term?: string): void {

@@ -1,13 +1,31 @@
-import { Component, OnDestroy } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Component, inject, OnDestroy } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { Subject, timer } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css'],
+  imports: [
+    RouterModule
+  ]
 })
 export class AppComponent implements OnDestroy {
+
   private destroy = new Subject<void>();
+  private cdr = inject(ChangeDetectorRef);
+
+  constructor() {
+    this.startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken();
+  }
+
+  startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken() {
+    timer(1000).subscribe(() => {
+      this.cdr.markForCheck();
+      this.startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken();
+    })
+  }
 
   ngOnDestroy(): void {
     this.destroy.next();

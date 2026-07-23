@@ -1,11 +1,15 @@
 import { Component, ElementRef, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { AppComponent } from '../app.component';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-confirmation-prompt',
   templateUrl: './confirmation-prompt.component.html',
-  styleUrls: ['./confirmation-prompt.component.css']
+  styleUrls: ['./confirmation-prompt.component.css'],
+  imports: [
+    MatButtonModule
+  ]
 })
 export class ConfirmationPromptComponent extends AppComponent {
 

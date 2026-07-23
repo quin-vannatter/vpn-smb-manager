@@ -1,0 +1,11 @@
+#!/bin/bash
+
+docker exec ca /bin/bash generate-server-identity.sh
+docker exec ca /bin/bash update_crl.sh
+sudo docker cp ca:/tmp/server.key /etc/openvpn/
+sudo docker cp ca:/usr/share/easy-rsa/pki/issued/server.crt /etc/openvpn/
+sudo docker cp ca:/usr/share/easy-rsa/pki/ca.crt /etc/openvpn/
+sudo docker cp ca:/usr/share/easy-rsa/pki/crl.pem /etc/openvpn/
+sudo docker cp ca:/usr/share/easy-rsa/pki/dh.pem /etc/openvpn/
+
+sudo openvpn --genkey secret /etc/openvpn/ta.key

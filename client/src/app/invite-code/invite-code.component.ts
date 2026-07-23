@@ -3,11 +3,19 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { AppComponent } from '../app.component';
 import { LoadingComponent } from '../loading/loading.component';
 import { UserService } from '../services/user.service';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-invite-code',
   templateUrl: './invite-code.component.html',
-  styleUrls: ['./invite-code.component.css']
+  styleUrls: ['./invite-code.component.css'],
+  imports: [
+    FormsModule,
+    MatFormFieldModule,
+    MatButtonModule
+  ]
 })
 export class InviteCodeComponent extends AppComponent implements OnInit {
 

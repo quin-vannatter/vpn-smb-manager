@@ -3,23 +3,37 @@ import { AppComponent } from '../app.component';
 import { DeviceService } from '../services/device.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Certificate } from '../models/certificate.interface';
-import { BehaviorSubject, debounceTime, filter, first, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, filter, first, Subscribable, Subscription, takeUntil, timer } from 'rxjs';
 import { Device } from '../models/device.interface';
 import { LoadingComponent } from '../loading/loading.component';
 import { CertificateService } from '../services/certificate.service';
 import { PasswordPromptComponent } from '../password-prompt/password-prompt.component';
 import { PING_INT } from '../main/main.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-certificates',
   templateUrl: './certificates.component.html',
-  styleUrls: ['./certificates.component.css']
+  styleUrls: ['./certificates.component.css'],
+  imports: [
+    MatIconModule,
+    MatMenuModule,
+    MatFormFieldModule,
+    CommonModule,
+    MatButtonModule,
+    MatInputModule
+  ]
 })
 export class CertificatesComponent extends AppComponent {
 
   public devices: Device[] = [];
   public certificates: Certificate[] = [];
-  timeout?: NodeJS.Timeout;
+  timeout?: Subscription;
   private deviceMap: { [s:string]: BehaviorSubject<string | undefined> } = {};
 
   constructor(private deviceService: DeviceService, 
@@ -43,10 +57,11 @@ export class CertificatesComponent extends AppComponent {
         this.certificates = (this.certificates.map(x => result?.find(y => y.id === x.id))?.filter(x => x) ?? []) as Certificate[];
         this.certificates = this.certificates.concat(result?.filter(x => !this.certificates.some(y => x.id === y.id) && x) as Certificate[]);
         if (this.timeout != undefined) {
-          clearTimeout(this.timeout);
+          this.timeout.unsubscribe();
+          this.timeout = undefined;
         }
         if (!this.finished().closed) {
-          this.timeout = setTimeout(() => this.getCertificateDate(), PING_INT);
+          this.timeout = timer(PING_INT).subscribe(() => this.getCertificateDate());
         }
       });
   }
@@ -93,7 +108,7 @@ export class CertificatesComponent extends AppComponent {
     });
   }
 
-  getDeviceName(mac: string) {
+  getDeviceName(mac?: string) {
     return this.devices.find(x => x.mac === mac)?.name || '';
   }
 

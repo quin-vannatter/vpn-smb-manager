@@ -1,0 +1,14 @@
+#!/bin/bash
+
+docker build -f Dockerfile -t easyrsa .
+
+docker rm -f ca
+
+docker run -d \
+    --name ca \
+    -v $(pwd)/src/pki:/usr/share/easy-rsa/pki \
+    --tmpfs /usr/share/easy-rsa/pki/private:mode=700 \
+    -v $(pwd)/src:/src \
+    easyrsa sleep 604800
+
+docker exec -it ca /bin/bash start-ca.sh

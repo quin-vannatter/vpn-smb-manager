@@ -72,7 +72,8 @@ const INVALID_USERNAMES = [
     "public"
 ]
 const DEFAULT_CATEGORY = "Unknown";
-const TORRENT_LOCATION = "/share/drive15TB/public/torrents";
+const TORRENT_LOCATION = "/share/public/torrents";
+const MUSIC_LOCATION = "/share/public/torrents/Music";
 
 const Certificate = createWrapper("CERTIFICATES", [
     "id",
@@ -636,6 +637,10 @@ function executeAdd(callback, magnet) {
     });
 }
 
+function executeDownloadYoutube(callback, link) {
+    exec([__dirname + "/scripts/download_youtube.sh", `\"${MUSIC_LOCATION}\"`, `\"${link}\"`].join(" "), err => handleOutput(err, true, callback));
+}
+
 function executeRemove(callback, id) {
     exec([__dirname + "/scripts/remove.sh", `\"${id}\"`].join(" "), (err, stdout) => {
         let response = {};
@@ -802,6 +807,17 @@ createEndpoint("get", "torrents/search/:useImdb/:search", req => new Promise(res
     executeSearch(resolve, decodeURIComponent(req.params.search), req.params.useImdb === "true")));
 
 createEndpoint("post", "torrents", req => new Promise(resolve => executeAdd(resolve, req.body.magnet)));
+
+createEndpoint("post", "torrents/download-youtube", req => {
+    return new Promise(async resolve => {
+        const promises = req.body.link.split(";").map(link => new Promise(resolve => executeDownloadYoutube(resolve, link)));
+        const results = [];
+        for(const promise of promises) {
+            results.push(await promise);
+        }
+        resolve(results);
+    });
+});
 
 createEndpoint("delete", "torrents/:id", req => new Promise(resolve => executeRemove(resolve, req.params.id)));
 

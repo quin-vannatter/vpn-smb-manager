@@ -34,4 +34,8 @@ export class TorrentService extends BaseService {
   removeTorrent(id: string): Observable<any> {
     return this.delete(id);
   }
+
+  downloadYoutube(link: string): Observable<any> {
+    return this.post({ link }, "download-youtube");
+  }
 }
