@@ -1,6 +1,6 @@
 <div class="container">
   <div>
-    <div class="certificate-content-row" *ngFor="let certificate of certificates; trackBy:identify">
+    <div class="certificate-content-row" *ngFor="let certificate of certificates(); trackBy:identify">
       <div *ngIf="(certificate.connected)">
         <mat-icon [ngStyle]="{ 'color': '#46d61e' }">check_circle</mat-icon>
       </div>

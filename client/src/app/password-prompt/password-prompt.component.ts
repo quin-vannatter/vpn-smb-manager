@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal, WritableSignal } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class PasswordPromptComponent {
 
-  passwordInput?: string;
+  passwordInput: WritableSignal<string | undefined> = signal(undefined);
 
   constructor(private dialogRef: MatDialogRef<PasswordPromptComponent>) { }
 

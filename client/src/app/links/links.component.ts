@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal, WritableSignal } from '@angular/core';
 import { AppComponent } from '../app.component';
 import { Link } from '../models/link.interface';
 import { LinkService } from '../services/link.service';
@@ -38,7 +38,7 @@ export const PING_INT = 5000;
   ]
 })
 export class LinksComponent extends AppComponent {
-  private linkTableData: Link[] = [];
+  private linkTableData: WritableSignal<Link[]> = signal([]);
   hiddenLinkData: PersistentEntity<string[]> = new PersistentEntity("hiddenLinks", []);
 
   isLoggedIn: boolean = false;
@@ -64,7 +64,7 @@ export class LinksComponent extends AppComponent {
   }
 
   getLinkTableData() {
-    var content = this.linkTableData.filter(x => !this.hiddenLinkData.value?.some(y => x.id === y)).sort((a, b) => a.name < b.name ? -1 : 1);
+    var content = this.linkTableData().filter(x => !this.hiddenLinkData.value?.some(y => x.id === y)).sort((a, b) => a.name < b.name ? -1 : 1);
     return new Array(Math.ceil(content.length / this.columnCount)).fill(0)
       .map((_, i) => content.slice(i * this.columnCount, (i + 1) * this.columnCount));
   }
@@ -76,14 +76,15 @@ export class LinksComponent extends AppComponent {
   getLinks(): void {
     this.linkService.getLinks().pipe(first()).subscribe(result => {
       if (result != undefined) {
-        this.linkTableData = result as Link[];
-        this.linkTableData.forEach(x => x.locked = true);
-        this.torrentService.getTorrents().pipe(first()).subscribe(result => {
-          result = result ?? [];
-          this.linkTableData.forEach(link => {
+        result = (result as Link[]) ?? [];
+        result.forEach(x => x.locked = true);
+        this.torrentService.getTorrents().pipe(first()).subscribe(torrentResult => {
+          torrentResult = torrentResult ?? [];
+          result?.forEach(link => {
             link.locked = result?.some(x => x.name === link.name) ?? false;
           })
         });
+        this.linkTableData.set(result);
       }
     });
   }

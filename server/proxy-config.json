@@ -1,5 +1,7 @@
 {
     "/api": {
-        "target": "http://IP_ADDRESS:8081"
+        "target": "http://IP_ADDRESS:8081",
+        "changeOrigin": true,
+        "secure": false
     }
 }

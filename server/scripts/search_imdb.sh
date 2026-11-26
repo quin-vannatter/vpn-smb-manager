@@ -1,3 +1,3 @@
 #!/bin/bash
 
-docker run --rm -t imdb "$1"
+docker run --rm -t torrent-search imdb "$1"

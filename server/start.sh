@@ -1,5 +1,7 @@
 #!/bin/bash
 
+sudo echo "Sudo required while running"
+
 ssh_client_location=$(echo $SSH_CLIENT | grep -Eo "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}");
 ip_address=$(ifconfig | grep -Eo "inet $ssh_client_location\.[0-9]{1,3}" | grep -Eo "$ssh_client_location\.[0-9]{1,3}" | head -1)
 

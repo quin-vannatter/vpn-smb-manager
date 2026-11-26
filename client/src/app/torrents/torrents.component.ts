@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal, WritableSignal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, first, Subscription, timer } from 'rxjs';
 import { AppComponent } from '../app.component';
@@ -38,18 +38,19 @@ export const PING_INT = 5000;
 export class TorrentsComponent extends AppComponent {
   search = new FormControl();
   youtubeLink = new FormControl();
-  youtubeLinkSubscription?: Subscription = undefined;
-  isSearching: boolean = false;
 
-  linkTableData: Link[] = [];
-  torrentTableData: Torrent[] = [];
-  hiddenTorrentData: PersistentEntity<string[]> = new PersistentEntity("hiddenTorrents", []);
+  isSearching: WritableSignal<boolean> = signal(false);
 
-  searchTableData: TorrentSearch[] = [];
-  imdbSearchTableData?: ImdbTorrentSearch;
-  noResults: boolean = false;
+  isLoggedIn: WritableSignal<boolean> = signal(false);
 
-  isLoggedIn: boolean = false;
+  searchTableData: WritableSignal<TorrentSearch[]> = signal([]);
+  imdbSearchTableData: WritableSignal<ImdbTorrentSearch | undefined> = signal(undefined);
+  noResults: WritableSignal<boolean> = signal(false);
+
+  private torrentTableData: WritableSignal<Torrent[]> = signal([]);
+  private hiddenTorrentData: PersistentEntity<string[]> = new PersistentEntity("hiddenTorrents", []);
+
+  private youtubeLinkSubscription?: Subscription = undefined;
   timeout?: Subscription;
 
   constructor(
@@ -60,8 +61,8 @@ export class TorrentsComponent extends AppComponent {
     super();
 
     userService.isLoggedIn().pipe(first()).subscribe(result => {
-      this.isLoggedIn = result;
-      if (this.isLoggedIn) {
+      this.isLoggedIn.set(result);
+      if (this.isLoggedIn()) {
         this.getTorrentData();
       }
     });
@@ -76,17 +77,17 @@ export class TorrentsComponent extends AppComponent {
   }
 
   getSearchTableKeys() {
-    return Object.keys(this.searchTableData?.[0] || {})
+    return Object.keys(this.searchTableData()?.[0] || {})
   }
 
   getTorrentTableData() {
-    return this.torrentTableData.filter(x => !this.hiddenTorrentData.value?.some(y => x.id === y))
+    return this.torrentTableData().filter(x => !this.hiddenTorrentData.value?.some(y => x.id === y))
   }
 
   getTorrentData(): void {
     this.torrentService.getTorrents().pipe(first()).subscribe(result => {
       if (result != undefined) {
-        this.torrentTableData = result as Torrent[];
+        this.torrentTableData.set(result as Torrent[]);
       }
       if (this.timeout != undefined) {
         this.timeout.unsubscribe();
@@ -97,16 +98,16 @@ export class TorrentsComponent extends AppComponent {
   }
 
   clearResults(): void {
-    this.searchTableData = [];
-    this.noResults = false;
+    this.searchTableData.set([]);
+    this.noResults.set(false);
   }
 
   downloadYoutube(): void {
-    if (this.youtubeLink.valid && !this.isSearching) {
-      this.isSearching = true;
+    if (this.youtubeLink.valid && !this.isSearching()) {
+      this.isSearching.set(true);
       const dialogRef = this.dialog.open(LoadingComponent);
       this.torrentService.downloadYoutube(this.youtubeLink.value.trim()).pipe(first(), finalize(() => {
-        this.isSearching = false;
+        this.isSearching.set(false);
         dialogRef.close();
       })).subscribe(() => {
         this.youtubeLink.reset();
@@ -115,38 +116,39 @@ export class TorrentsComponent extends AppComponent {
   }
 
   searchTorrents(term?: string): void {
-    if ((term != undefined || this.search.valid) && !this.isSearching) {
-      this.imdbSearchTableData = undefined;
-      this.noResults = false;
-      this.isSearching = true;
+    if ((term != undefined || this.search.valid) && !this.isSearching()) {
+      this.imdbSearchTableData.set(undefined);
+      this.noResults.set(false);
+      this.isSearching.set(true);
       const dialogRef = this.dialog.open(LoadingComponent);
       this.torrentService.searchTorrents(term ?? this.search.value.trim()).pipe(first(), finalize(() => {
-        this.isSearching = false;
+        this.isSearching.set(false);
         dialogRef.close();
       })).subscribe(result=> {
         result = result as TorrentSearch[];
         if (result != undefined) {
-          this.searchTableData = result.filter(x => x.seeders !== "0");
+          this.searchTableData.set(result.filter(x => x.seeders !== "0"));
         }
         if (this.searchTableData.length == 0) {
-          this.noResults = true;
+          this.noResults.set(true);
         }
       });
     }
   }
 
   searchImdb(): void {
-    if (this.search.valid && !this.isSearching) {
-      this.searchTableData = [];
-      this.noResults = false;
-      this.isSearching = true;
+    if (this.search.valid && !this.isSearching()) {
+      this.searchTableData.set([]);
+      this.noResults.set(false);
+      this.isSearching.set(true);
       const dialogRef = this.dialog.open(LoadingComponent);
       this.torrentService.searchTorrents(this.search.value.trim(), true).pipe(first(), finalize(() => {
-        this.isSearching = false;
+        this.isSearching.set(false);
         dialogRef.close();
       })).subscribe(result => {
-        this.imdbSearchTableData = result as ImdbTorrentSearch;
-        this.imdbSearchTableData.d = this.imdbSearchTableData.d.filter(x => x.qid && !["videoGame", "musicVideo"].includes(x.qid))
+        let torrentSearchResult = result as ImdbTorrentSearch;
+        torrentSearchResult.d = torrentSearchResult.d.filter(x => x.qid && !["videoGame", "musicVideo"].includes(x.qid))
+        this.imdbSearchTableData?.set(torrentSearchResult);
       });
     }
   }
@@ -163,7 +165,7 @@ export class TorrentsComponent extends AppComponent {
     const dialogRef = this.dialog.open(LoadingComponent);
     this.torrentService.addTorrent(torrent.magnet).pipe(first(), finalize(() => dialogRef.close()))
       .subscribe(() => {
-        this.searchTableData.splice(this.searchTableData.findIndex(x => x === torrent), 1);
+        this.searchTableData.set(this.searchTableData().splice(this.searchTableData().findIndex(x => x === torrent), 1));
         this.getTorrentData();
       });
   }

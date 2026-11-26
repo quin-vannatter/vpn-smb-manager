@@ -18,4 +18,4 @@ sudo chown root.root /share/users/"$1"/private
 
 sudo rm /share/users/"$1"/public
 sudo ln -s /share/public /share/users/"$1"/public
-
+sudo chmod 777 /share/users/"$1"/public

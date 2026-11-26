@@ -5,6 +5,7 @@ import { AppComponent } from '../app.component';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-server-info',
@@ -13,6 +14,7 @@ import { FormsModule } from '@angular/forms';
   imports: [
     MatInputModule,
     MatFormFieldModule,
+    MatButtonModule,
     FormsModule
   ]
 })
@@ -26,7 +28,7 @@ export class ServerInfoComponent extends AppComponent {
   constructor(private dialogRef: MatDialogRef<ServerInfoComponent>, @Inject(MAT_DIALOG_DATA) data: User) {
     super();
     this.ipAddress = "10.7.0.1";
-    this.folderPath = `/share/users/${data.username}`;
+    this.folderPath = `/share`;
     this.username = data.username;
     this.password = data.smbPassword;
   }

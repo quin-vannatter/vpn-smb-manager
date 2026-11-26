@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal, WritableSignal } from '@angular/core';
 import { AppComponent } from '../app.component';
 import { DeviceService } from '../services/device.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Certificate } from '../models/certificate.interface';
-import { BehaviorSubject, debounceTime, filter, first, Subscribable, Subscription, takeUntil, timer } from 'rxjs';
+import { BehaviorSubject, debounceTime, filter, first, Subscription, takeUntil, timer } from 'rxjs';
 import { Device } from '../models/device.interface';
 import { LoadingComponent } from '../loading/loading.component';
 import { CertificateService } from '../services/certificate.service';
@@ -31,8 +31,8 @@ import { MatInputModule } from '@angular/material/input';
 })
 export class CertificatesComponent extends AppComponent {
 
-  public devices: Device[] = [];
-  public certificates: Certificate[] = [];
+  devices: WritableSignal<Device[]> = signal([]);
+  certificates: WritableSignal<Certificate[]> = signal([]);
   timeout?: Subscription;
   private deviceMap: { [s:string]: BehaviorSubject<string | undefined> } = {};
 
@@ -41,8 +41,8 @@ export class CertificatesComponent extends AppComponent {
     super();
     this.getCertificateDate();
     deviceService.getDevices().pipe(first()).subscribe(devices => {
-      this.devices = devices || [];
-      this.deviceMap = this.devices.map(device => {
+      this.devices.set(devices ?? []);
+      this.deviceMap = this.devices().map(device => {
         const subject = new BehaviorSubject<string | undefined>(undefined);
         this.watchForUpdates(device.mac, subject);
         return { 
@@ -54,8 +54,8 @@ export class CertificatesComponent extends AppComponent {
 
   getCertificateDate() {
       this.certificateService.getCertificates().pipe(first()).subscribe(result => {
-        this.certificates = (this.certificates.map(x => result?.find(y => y.id === x.id))?.filter(x => x) ?? []) as Certificate[];
-        this.certificates = this.certificates.concat(result?.filter(x => !this.certificates.some(y => x.id === y.id) && x) as Certificate[]);
+        this.certificates.set((this.certificates().map(x => result?.find(y => y.id === x.id))?.filter(x => x) ?? [])
+          .concat(result?.filter(x => !this.certificates().some(y => x.id === y.id) && x)) as Certificate[]);
         if (this.timeout != undefined) {
           this.timeout.unsubscribe();
           this.timeout = undefined;
@@ -67,7 +67,9 @@ export class CertificatesComponent extends AppComponent {
   }
 
   removeCertificate(id: string) {
-    this.certificates.splice(this.certificates.findIndex(x => x.id === id), 1);
+    const currentCertificates = this.certificates();
+    currentCertificates.splice(currentCertificates.findIndex(x => x.id === id), 1);
+    this.certificates.set(currentCertificates);
   }
 
   identify(_: any, item: Certificate) {
@@ -82,7 +84,7 @@ export class CertificatesComponent extends AppComponent {
     if (this.certificates.length > 0) {
       let dialogRef = this.dialog.open(LoadingComponent);
       this.certificateService.deleteCertificates().pipe(first()).subscribe(() => {
-        this.certificates = [];
+        this.certificates.set([]);
         dialogRef.close();
       })
     }
@@ -102,14 +104,16 @@ export class CertificatesComponent extends AppComponent {
         let dialogRef = this.dialog.open(LoadingComponent);
         this.certificateService.createCertificate(password).pipe(first()).subscribe(certificate => {
           dialogRef.close();
-          this.certificates.push(certificate);
+          const currentCertificates = this.certificates();
+          currentCertificates.push(certificate);
+          this.certificates.set(currentCertificates);
         });
       }
     });
   }
 
   getDeviceName(mac?: string) {
-    return this.devices.find(x => x.mac === mac)?.name || '';
+    return this.devices().find(x => x.mac === mac)?.name || '';
   }
 
   triggerDeviceUpdate(mac: string, event: KeyboardEvent) {
@@ -121,14 +125,16 @@ export class CertificatesComponent extends AppComponent {
       }
   
       this.deviceMap[mac].next(name);
-      const device = this.devices.find(x => x.mac === mac);
+      const device = this.devices().find(x => x.mac === mac);
       if(device !== undefined) {
         device.name = name;
       } else {
-        this.devices.push({
+        const currentDevices = this.devices();
+        currentDevices.push({
           mac,
           name
-        })
+        });
+        this.devices.set(currentDevices);
       }
     }
   }

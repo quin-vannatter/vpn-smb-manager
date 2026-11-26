@@ -6,6 +6,7 @@ import { UserService } from '../services/user.service';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-invite-code',
@@ -13,6 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrls: ['./invite-code.component.css'],
   imports: [
     FormsModule,
+    MatInputModule,
     MatFormFieldModule,
     MatButtonModule
   ]

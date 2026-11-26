@@ -7,3 +7,4 @@ server/ui
 **/*.crt
 **/*.key
 server/config/base.conf
+ca/src/pki

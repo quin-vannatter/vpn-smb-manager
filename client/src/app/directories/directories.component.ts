@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, signal, WritableSignal } from '@angular/core';
 import { AppComponent } from '../app.component';
 import { UserService } from '../services/user.service';
 import { finalize, first } from 'rxjs';
@@ -31,15 +31,15 @@ export const PING_INT = 5000;
   ]
 })
 export class DirectoriesComponent extends AppComponent {
-  currentUser?: User;
-  private directories: any;
-  actions: string[] = [];
-  nav: string[] = [];
+  currentUser: WritableSignal<User | undefined> = signal(undefined);
+  private directories: WritableSignal<any> = signal(undefined);
+  actions: WritableSignal<string[]> = signal([]);
+  nav: WritableSignal<string[]> = signal([]);
 
   private columnCount = 5;
-  executing = false;
+  executing: WritableSignal<boolean> = signal(false);
 
-  isLoggedIn: boolean = false;
+  isLoggedIn: WritableSignal<boolean> = signal(false);
 
   constructor(
     userService: UserService,
@@ -53,10 +53,10 @@ export class DirectoriesComponent extends AppComponent {
     }
     
     userService.isLoggedIn().pipe(first()).subscribe(result => {
-      this.isLoggedIn = result;
-      if (this.isLoggedIn) {
+      this.isLoggedIn.set(result);
+      if (this.isLoggedIn()) {
         this.refreshData();
-        userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => this.currentUser = user);
+        userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => this.currentUser.set(user));
       }
     });
   }
@@ -64,48 +64,48 @@ export class DirectoriesComponent extends AppComponent {
   refreshData() {
     this.getDirectories();
     this.getDirectoryActions();
-    this.nav = [];
+    this.nav.set([]);
   }
 
   getDirectories(): void {
     this.directoryService.getDirectories().pipe(first())
-      .subscribe(directories => this.directories = directories);
+      .subscribe(directories => this.directories.set(directories));
   }
 
   getDirectoryActions(): void {
     this.directoryService.getDirectoryActions().pipe(first())
-      .subscribe(actions => this.actions = (actions ?? []));
+      .subscribe(actions => this.actions.set(actions ?? []));
   }
 
   executeAction(action: string, directory: string) {
-    if (this.currentUser?.isAdmin && !this.executing) {
-      this.executing = true;
+    if (this.currentUser()?.isAdmin && !this.executing()) {
+      this.executing.set(true);
       this.dialog.open(ConfirmationPromptComponent, {
         data: `Are you sure you wish to execute '${action}'?`
       }).afterClosed().pipe(first()).subscribe(continueExecute => {
         if (continueExecute) {
           let path = this.getNavPath(directory);
           this.directoryService.executeAction(path, action)
-            .pipe(first(), finalize(() => this.executing = false)).subscribe(result => 
+            .pipe(first(), finalize(() => this.executing.set(false))).subscribe(result => 
             this.dialog.open(MessageComponent, {
               data: result
             }));
         } else {
-          this.executing = false;
+          this.executing.set(false);
         }
       });
     }
   }
 
   getCurrentDirectory(): string[] {
-    let ptr = this.directories ?? {};
-    this.nav.forEach(x => ptr = ptr[x]);
+    let ptr = this.directories() ?? {};
+    this.nav().forEach(x => ptr = ptr[x]);
     return Object.keys(ptr).sort((a, b) => a < b ? -1 : 1);
   }
 
   isDirectoryEmpty(directory: string) {
-    let ptr = this.directories;
-    this.nav.forEach(x => ptr = ptr[x]);
+    let ptr = this.directories();
+    this.nav().forEach(x => ptr = ptr[x]);
     return Object.keys(ptr[directory]).length == 0;
   }
 
@@ -120,14 +120,16 @@ export class DirectoriesComponent extends AppComponent {
   }
 
   navigate(directory?: string): void {
+    let currentNav = this.nav();
     if (directory == undefined) {
-      this.nav.pop();
+      currentNav.pop();
     } else if(this.getCurrentDirectory().includes(directory) && !this.isDirectoryEmpty(directory)) {
-      this.nav.push(directory);
+      currentNav.push(directory);
     }
+    this.nav.set(currentNav);
   }
 
   getNavPath(directory: string): string {
-    return `./${[...this.nav, directory].join("/")}`;
+    return `./${[...this.nav(), directory].join("/")}`;
   }
 }

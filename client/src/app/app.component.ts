@@ -17,14 +17,6 @@ export class AppComponent implements OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   constructor() {
-    this.startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken();
-  }
-
-  startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken() {
-    timer(1000).subscribe(() => {
-      this.cdr.markForCheck();
-      this.startDetectionChangesSinceAngularIsMoreEfficientNowAndEverythingIsBroken();
-    })
   }
 
   ngOnDestroy(): void {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { first, Subscription, timer } from 'rxjs';
@@ -30,11 +30,11 @@ export const PING_INT = 5000;
   ]
 })
 export class MainComponent extends AppComponent {
-  currentUser?: User;
-  userTableData: User[] = [];
-  guestCount: number = 0;
+  currentUser: WritableSignal<User | undefined> = signal(undefined);
+  userTableData: WritableSignal<User[]> = signal([]);
+  guestCount: WritableSignal<number> = signal(0);
 
-  isLoggedIn: boolean = false;
+  isLoggedIn: WritableSignal<boolean> = signal(false);
   timeout?: Subscription;
 
   constructor(
@@ -43,26 +43,19 @@ export class MainComponent extends AppComponent {
     private dialog: MatDialog) {
     super();
     userService.isLoggedIn().pipe(first()).subscribe(result => {
-      this.isLoggedIn = result;
-      if (this.isLoggedIn) {
+      this.isLoggedIn.set(result);
+      if (this.isLoggedIn()) {
         this.getTableData();
       }
     });
-    userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => this.currentUser = user);
-  }
-
-  getCurrentUser(): void {
-    this.userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => {
-      this.currentUser = user;
-      this.getTableData();
-    });
+    userService.getCurrentUser().pipe(first(user => user != undefined)).subscribe(user => this.currentUser.set(user));
   }
 
   getTableData(): void {
     this.userService.getUsers().pipe(first()).subscribe(result => {
       var users = result.resolvedUsers;
-      this.guestCount = result.guestCount;
-      this.userTableData = users;
+      this.guestCount.set(result.guestCount);
+      this.userTableData.set(users);
       if (this.timeout != undefined) {
         this.timeout?.unsubscribe();
       }
@@ -85,8 +78,8 @@ export class MainComponent extends AppComponent {
   }
 
   getServerLink() {
-    const username = this.currentUser?.username;
-    return `smb://${username}:${this.currentUser?.smbPassword}@10.8.0.1/share/users/${username}`;
+    const username = this.currentUser()?.username;
+    return `smb://${username}:${this.currentUser()?.smbPassword}@10.8.0.1/share/users/${username}`;
   }
 
   mapNetworkDrive() {
@@ -101,7 +94,7 @@ export class MainComponent extends AppComponent {
   }
 
   deleteUser(user: User) {
-    if (this.currentUser?.username === user.username || this.currentUser?.isAdmin) {
+    if (this.currentUser()?.username === user.username || this.currentUser()?.isAdmin) {
       var dialogRef = this.dialog.open(LoadingComponent);
       this.userService.deleteUser(user.username).pipe(first()).subscribe(() => {
         this.getTableData();
@@ -111,7 +104,7 @@ export class MainComponent extends AppComponent {
   }
 
   promoteUser(user: User) {
-    if (!user.isAdmin && this.currentUser?.isAdmin) {
+    if (!user.isAdmin && this.currentUser()?.isAdmin) {
       this.userService.promoteUser(user.username).pipe(first()).subscribe(() => this.getTableData());
     }
   }

@@ -1,3 +1,3 @@
 #!/bin/bash
 
-docker exec tms /bin/bash -c "/nd search \"$1\""
+docker run --rm -t torrent-search piratebay "$1"

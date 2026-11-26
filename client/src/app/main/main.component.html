@@ -3,13 +3,13 @@
     <button mat-button (click)="logout()"><mat-icon>logout</mat-icon> Logout</button>
     <button mat-button [matMenuTriggerFor]="inviteMenu"><mat-icon>email</mat-icon> Invite</button>
     <mat-menu #inviteMenu>
-      <button mat-button *ngIf="currentUser?.isAdmin"  (click)="generateInviteLink(false)">Invite New User</button>
-      <button mat-button (click)="generateInviteLink(true)">Invite Guest User ( {{guestCount}} )</button>
+      <button mat-button *ngIf="currentUser()?.isAdmin"  (click)="generateInviteLink(false)">Invite New User</button>
+      <button mat-button (click)="generateInviteLink(true)">Invite Guest User ( {{guestCount()}} )</button>
     </mat-menu>
     <button mat-button routerLink="/torrents"><mat-icon>cloud</mat-icon> Torrents</button>
   </div>
   <div>
-    <div class="content-row" *ngFor="let element of userTableData; trackBy:identify">
+    <div class="content-row" *ngFor="let element of userTableData(); trackBy:identify">
       <div *ngIf="element.connected">
         <mat-icon [ngStyle]="{ 'color': '#46d61e' }">check_circle</mat-icon>
       </div>
@@ -20,25 +20,25 @@
         <span>{{element.username}}</span>
         <mat-icon [ngStyle]="{ 'color': '#d6c41e' }" *ngIf="element.isAdmin">grade</mat-icon>
       </div>
-      <button *ngIf="currentUser?.isAdmin" class="content-actions" mat-icon-button [matMenuTriggerFor]="menu">
+      <button *ngIf="currentUser()?.isAdmin" class="content-actions" mat-icon-button [matMenuTriggerFor]="menu">
         <mat-icon>menu</mat-icon>
       </button>
       <mat-menu #menu>
         <button mat-menu-item (click)="deleteUser(element)"
-          *ngIf="currentUser?.isAdmin">
+          *ngIf="currentUser()?.isAdmin">
           <mat-icon>delete</mat-icon> Delete User
         </button>
         <button mat-menu-item (click)="promoteUser(element)"
-          *ngIf="!element.isAdmin && currentUser?.isAdmin">
+          *ngIf="!element.isAdmin && currentUser()?.isAdmin">
           <mat-icon>grade</mat-icon> Promote User
         </button>
       </mat-menu>
     </div>
   </div>
-  <div *ngIf="userTableData.length > 0">
+  <div *ngIf="userTableData().length > 0">
     <div class="action-content-row">
       <a mat-button href="{{getOpenVpnLink()}}"><mat-icon matBadge="1">app_shortcut</mat-icon> App</a>
-      <button mat-button *ngIf="currentUser !== undefined" (click)="openCertificatesDialog()">
+      <button mat-button *ngIf="currentUser() !== undefined" (click)="openCertificatesDialog()">
         <mat-icon matBadge="2">router</mat-icon> Profiles
       </button>
       <button mat-button (click)="mapNetworkDrive()"><mat-icon>storage</mat-icon> Map Drive</button>
